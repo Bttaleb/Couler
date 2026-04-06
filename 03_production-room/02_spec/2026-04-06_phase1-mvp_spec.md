@@ -46,9 +46,9 @@ ContentView (NavigationSplitView shell)
 | Done | File | Notes |
 |------|------|-------|
 | `[ ]` | `Models/QACheckItem.swift` | **New file.** `@Model`: id, prompt, status (pending/pass/fail), notes?, photoData: [Data], createdAt, garment? back-ref |
-| `[ ]` | `Models/Fabric.swift` | **Convert struct → @Model class.** Replace `collectionId: UUID` with typed `@Relationship var collection: Collection?`. Add: supplier?, costPerMeter?, photoData: [Data], garments: [Garment]. Remove imageUrl |
-| `[ ]` | `Models/Garment.swift` | **Expand.** Add: name, sku?, GarmentStatus enum (concept/pattern/sample/approved/production/delivered — CaseIterable), notes?, sizeRange?, colorway?, photoData: [Data], qaItems: [QACheckItem] (cascade), fabrics: [Garment] |
-| `[ ]` | `Models/FitNote.swift` | **Implement.** id, body, createdAt, photoData: Data?, FitStatus enum (open/resolved), garment? back-ref |
+| `[ ]` | `Models/Fabric.swift` | **Expand.** Add: supplier?, costPerMeter?, photoData: [Data], garments: [Garment]. Remove `imageUrl` (Phase 1 is local — store photo data inline, not as a URL) |
+| `[ ]` | `Models/Garment.swift` | **Expand.** Add: name, sku?, GarmentStatus enum (concept/pattern/sample/approved/production/delivered — CaseIterable), sizeRange?, colorway?, photoData: [Data], qaItems: [QACheckItem] (cascade), fabrics: [Fabric]. Replace `notes: String?` with `fitNotes: [FitNote]` (cascade) |
+| `[x]` | `Models/FitNote.swift` | **Implemented.** Universal note model — all content fields optional (body?, photoData?, status defaults to .open). Used everywhere a user adds a note. `garment: Garment?` back-ref |
 | `[ ]` | `Models/Look.swift` | Add `@Relationship` on garments, add `collection: Collection?` inverse, add `sortOrder: Int` |
 | `[ ]` | `Models/Collection.swift` | Add `var looks: [Look]` (cascade), `var collectionDescription: String?` |
 
