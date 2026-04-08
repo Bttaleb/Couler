@@ -3,23 +3,19 @@
 //  Atelier
 //
 //  Created by Bassel Taleb on 4/1/26.
+//  Updated 4/8/26 — Supabase auth gate, removed SwiftData
 //
-import SwiftData
+
 import SwiftUI
 
 @main
 struct AtelierApp: App {
+    @State private var authService = AuthService()
+    @State private var authManager = AuthManager(service: SupabaseAuthService())
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .modelContainer(for: [
-                    Collection.self,
-                    Garment.self,
-                    Fabric.self,
-                    FitNote.self,
-                    Approval.self,
-                    User.self
-                ])
+                .environment(authManager)
         }
     }
 }

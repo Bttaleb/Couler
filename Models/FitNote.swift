@@ -3,37 +3,34 @@
 //  Atelier
 //
 //  Created by Bassel Taleb on 4/1/26.
+//  Rewritten 4/8/26 — Codable struct for Supabase Postgres
 //
 
 import Foundation
-import SwiftData
 
-@Model
-final class FitNote {
-    var id: UUID
-    var body: String?
-    var photoData: Data?
+struct FitNote: Codable, Identifiable, Hashable, Sendable {
+    let id: UUID
+    let lookId: UUID
+    var area: String
+    var note: String
     var status: FitStatus
-    var createdAt: Date
-    var approval: Approval?
-    var garment: Garment?
+    var createdBy: UUID?
+    let createdAt: Date
+    var updatedAt: Date
 
-    init(
-        id: UUID = UUID(),
-        body: String? = nil,
-        photoData: Data? = nil,
-        status: FitStatus = .open,
-        createdAt: Date = Date()
-    ) {
-        self.id = id
-        self.body = body
-        self.photoData = photoData
-        self.status = status
-        self.createdAt = createdAt
+    enum FitStatus: String, Codable, CaseIterable, Sendable {
+        case pending
+        case resolved
     }
 
-    enum FitStatus: String, Codable {
-        case open
-        case resolved
+    enum CodingKeys: String, CodingKey {
+        case id
+        case lookId = "look_id"
+        case area
+        case note
+        case status
+        case createdBy = "created_by"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
     }
 }

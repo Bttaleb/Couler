@@ -39,6 +39,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5D79A2D42F86956C00FBC6D2 /* Core */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Core;
+			sourceTree = "<group>";
+		};
 		5D880CC12F7D6FD90008E49B /* Atelier */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Atelier;
@@ -59,19 +64,9 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		5D880CF82F7D70DF0008E49B /* Views */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Views;
-			sourceTree = "<group>";
-		};
 		5D880D422F7D740A0008E49B /* ViewModels */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ViewModels;
-			sourceTree = "<group>";
-		};
-		5D880D6D2F7DBB830008E49B /* Services */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Services;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -110,9 +105,8 @@
 		5D880CB62F7D6FD90008E49B = {
 			isa = PBXGroup;
 			children = (
-				5D880D6D2F7DBB830008E49B /* Services */,
+				5D79A2D42F86956C00FBC6D2 /* Core */,
 				5D880D422F7D740A0008E49B /* ViewModels */,
-				5D880CF82F7D70DF0008E49B /* Views */,
 				5D880CE92F7D708D0008E49B /* Models */,
 				5D880CC12F7D6FD90008E49B /* Atelier */,
 				5D880CCF2F7D6FDA0008E49B /* AtelierTests */,
@@ -155,11 +149,10 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				5D79A2D42F86956C00FBC6D2 /* Core */,
 				5D880CC12F7D6FD90008E49B /* Atelier */,
 				5D880CE92F7D708D0008E49B /* Models */,
-				5D880CF82F7D70DF0008E49B /* Views */,
 				5D880D422F7D740A0008E49B /* ViewModels */,
-				5D880D6D2F7DBB830008E49B /* Services */,
 			);
 			name = Atelier;
 			packageProductDependencies = (

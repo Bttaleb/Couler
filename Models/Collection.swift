@@ -3,37 +3,39 @@
 //  Atelier
 //
 //  Created by Bassel Taleb on 4/1/26.
+//  Rewritten 4/8/26 — Codable struct for Supabase Postgres
 //
 
 import Foundation
-import SwiftData
 
-@Model
-final class Collection {
+struct Collection: Codable, Identifiable, Hashable, Sendable {
+    let id: UUID = UUID()
+    var teamId: UUID?
+    let userId: UUID
     var name: String
-    var createdAt: Date
-    var status: Status = Status.concept
-    @Relationship(deleteRule: .cascade)
-    var fabrics: [Fabric]
-    @Relationship(deleteRule: .cascade)
-    var garments: [Garment]
-    var season: String
-    var approvals: [Approval]
-    
-    init(name: String, createdAt: Date = Date(), status: Status = Status.concept, fabrics: [Fabric] = [], garments: [Garment] = [], season: String, approvals: [Approval] = []) {
-        self.name = name
-        self.createdAt = createdAt
-        self.status = status
-        self.fabrics = fabrics
-        self.garments = garments
-        self.season = season
-        self.approvals = approvals
-    }
-    
-    enum Status: String, Codable {
+    var season: String?
+    var narrative: String?
+    var status: Status = .draft
+    let createdAt: Date = Date()
+    var updatedAt: Date = Date()
+
+    enum Status: String, Codable, CaseIterable, Sendable {
+        case draft
         case concept
         case development
         case production
         case delivered
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case teamId = "team_id"
+        case userId = "user_id"
+        case name
+        case season
+        case narrative
+        case status
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
     }
 }
