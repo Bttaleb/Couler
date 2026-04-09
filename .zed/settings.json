@@ -1,0 +1,36 @@
+// Project-level Zed settings for Swift / Xcode (Atelier)
+// These override ~/.config/zed/settings.json only within this workspace.
+{
+  "languages": {
+    "Swift": {
+      "tab_size": 4,
+      "hard_tabs": false,
+      "formatter": "language_server"
+    }
+  },
+  "lsp": {
+    "sourcekit-lsp": {
+      // Point to the Xcode-bundled sourcekit-lsp, which has full Xcode
+      // project awareness (faster indexing, better macro support, etc.).
+      "binary": {
+        "path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/sourcekit-lsp"
+      },
+      // Tell sourcekit-lsp to use the xcode-build-server build server so it
+      // can read the Xcode project's compile flags.  Run the one-time setup
+      // command below after opening the project for the first time:
+      //
+      //   sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      //   brew install xcode-build-server          # if not already installed
+      //   xcode-build-server config \
+      //     -scheme Atelier \
+      //     -project Atelier.xcodeproj
+      //
+      // That generates `buildServer.json` in the project root, which is all
+      // sourcekit-lsp needs to resolve imports, provide completions, and
+      // show inline diagnostics for every Swift file in the project.
+      "initialization_options": {
+        "backgroundIndexing": true
+      }
+    }
+  }
+}

@@ -9,14 +9,15 @@
 import Foundation
 
 struct Look: Codable, Identifiable, Hashable, Sendable {
-    let id: UUID
+    let id: UUID = UUID()
     let collectionId: UUID
     var name: String
-    var sortOrder: Int
-    var stage: Stage
+    var sortOrder: Int?
+    var stage: Stage = .sketch
     var designerNotes: String?
-    let createdAt: Date
-    var updatedAt: Date
+    let createdAt: Date = Date()
+    var updatedAt: Date?
+    var garment: [Garment] = []
 
     enum Stage: String, Codable, CaseIterable, Sendable {
         case sketch

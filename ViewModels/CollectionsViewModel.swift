@@ -19,12 +19,36 @@ final class CollectionsViewModel {
         do {
             self.collections = try await DatabaseService.shared.fetchCollections()
         } catch {
-            print("Error fetching collections: \(error)")
+            self.error = error.localizedDescription
         }
     }
     
     func createCollection(name: String, season: String, userId: UUID) async {
         let newCollection = Collection(userId: userId, name: name, season: season)
+        do {
+            _ = try await DatabaseService.shared.createCollection(newCollection)
+            await loadCollections()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+    
+    func updateCollection(collection: Collection) async {
+        do {
+            try await DatabaseService.shared.updateCollection(collection)
+            await loadCollections()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+    
+    func deleteCollection(collection: Collection) async {
+        do {
+            try await DatabaseService.shared.deleteCollection(id: collection.id)
+            await loadCollections()
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 }
 

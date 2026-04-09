@@ -15,7 +15,8 @@ struct Garment: Codable, Identifiable, Hashable, Sendable {
     var name: String?
     var sortOrder: Int
     let createdAt: Date
-
+    var fabric: [Fabric] = []
+    
     enum GarmentType: String, Codable, CaseIterable, Sendable {
         case top
         case bottom

@@ -20,7 +20,7 @@ final class AuthManager {
     func login(withEmail email: String, password: String) async {
         do {
             self.authState = try await service.login(withEmail: email, password: password) // if try fails, hit the catch block
-            currentUserId = service.getUserId()
+            currentUserId = service.getUserId() // grab user's unqiue ID at login
             
         } catch {
             self.error = error
