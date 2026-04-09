@@ -9,14 +9,16 @@
 import Foundation
 
 struct Garment: Codable, Identifiable, Hashable, Sendable {
-    let id: UUID
+    let id: UUID = UUID()
     let lookId: UUID
-    var type: GarmentType
+    var type: GarmentType?
     var name: String?
-    var sortOrder: Int
-    let createdAt: Date
+    var fitNote: FitNote?
+    var sortOrder: Int?
+    let createdAt: Date = Date()
+    var updatedAt: Date?
     var fabric: [Fabric] = []
-    
+
     enum GarmentType: String, Codable, CaseIterable, Sendable {
         case top
         case bottom

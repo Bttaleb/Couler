@@ -13,11 +13,11 @@ final class LooksViewModel {
     var looks: [Look] = []
     var isLoading = true
     var error: String?
-    
+
     init(collectionId: UUID) {
         self.collectionId = collectionId
     }
-    
+
     func loadLook() async {
         isLoading = true
         defer { isLoading = false }
@@ -27,7 +27,7 @@ final class LooksViewModel {
             self.error = error.localizedDescription
         }
     }
-    
+
     func createLook(name: String, collectionId: UUID, garment: [Garment]) async {
         let newLook = Look(collectionId: collectionId, name: name, garment: garment)
         do {
@@ -37,12 +37,22 @@ final class LooksViewModel {
             self.error = error.localizedDescription
         }
     }
-    
-    func updateLook() {
-        
+
+    func updateLook(looks: Look) async {
+        do {
+            try await DatabaseService.shared.updateLook(looks)
+            await loadLook()
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
-    
-    func deleteLook() {
-        
+
+    func deleteLook(looks: Look) async {
+        do {
+            try await DatabaseService.shared.deleteLook(id: looks.id)
+            await loadLook()
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 }
