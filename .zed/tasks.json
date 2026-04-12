@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Build",
+    "command": "xcede build",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Run",
+    "command": "xcede run",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Build & Run",
+    "command": "xcede buildrun",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Test",
+    "command": "xcede test",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

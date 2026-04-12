@@ -1,0 +1,1 @@
+{"fullProductName":"Atelier.app","builtProductsDir":"\/Users\/basseltaleb\/Library\/Developer\/Xcode\/DerivedData\/Atelier-hbmwszqennsrzmdlkffsubwnsfdr\/Build\/Products\/Debug-iphonesimulator","executablePath":"Atelier.app\/Atelier"}

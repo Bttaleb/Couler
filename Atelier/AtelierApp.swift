@@ -10,7 +10,6 @@ import SwiftUI
 
 @main
 struct AtelierApp: App {
-    @State private var authService = AuthService()
     @State private var authManager = AuthManager(service: SupabaseAuthService())
     var body: some Scene {
         WindowGroup {

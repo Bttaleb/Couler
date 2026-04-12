@@ -6,3 +6,55 @@
 //
 
 import Foundation
+
+@Observable
+final class FabricsViewModel {
+    let userId: UUID
+    var fabrics: [Fabric] = []
+    var isLoading = true
+    var error: String?
+
+    init(userId: UUID) {
+        self.userId = userId
+    }
+
+    func loadFabric() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            self.fabrics = try await DatabaseService.shared.fetchFabrics()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    func createFabric(name: String, weight: Fabric.FabricWeight, userId: UUID, material: String)
+        async
+    {
+        let newFabric = Fabric(userId: userId, name: name, material: material, weight: weight)
+        do {
+            _ = try await DatabaseService.shared.createFabric(newFabric)
+            await loadFabric()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    func updateFabric(fabric: Fabric) async {
+        do {
+            try await DatabaseService.shared.updateFabric(fabric)
+            await loadFabric()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    func deleteFabric(fabric: Fabric) async {
+        do {
+            try await DatabaseService.shared.deleteFabric(id: fabric.id)
+            await loadFabric()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}

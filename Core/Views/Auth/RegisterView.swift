@@ -76,7 +76,7 @@ struct RegisterView: View {
                 }
             }
             
-            Button { } label: {
+            Button { signUp() } label: {
                 Text("Sign Up")
                     .frame(width: 360, height: 48)
                     .font(.headline)
@@ -117,4 +117,5 @@ private extension RegisterView {
 }
 #Preview {
     RegisterView()
+        .environment(AuthManager(service: SupabaseAuthService()))
 }
