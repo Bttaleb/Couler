@@ -118,7 +118,7 @@ final class DatabaseService: Sendable {
 
     // MARK: - Fabrics
 
-    func fetchFabrics(forCollection collectionId: UUID) async throws -> [Fabric] {
+    func fetchFabrics() async throws -> [Fabric] {
         try await supabase.from("fabrics")
             .select()
             .eq("collection_id", value: collectionId)

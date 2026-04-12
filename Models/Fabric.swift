@@ -10,13 +10,13 @@ import Foundation
 
 struct Fabric: Codable, Identifiable, Hashable, Sendable {
     let id: UUID
-    let collectionId: UUID
+    let userId: UUID
     var name: String
     var material: String
-    var weight: FabricWeight?
+    var weight: FabricWeight
     var imageUrl: String?
     var notes: String?
-    let createdAt: Date
+    let createdAt: Date?
 
     enum FabricWeight: String, Codable, CaseIterable, Sendable {
         case light
@@ -26,9 +26,9 @@ struct Fabric: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id
-        case collectionId = "collection_id"
         case name
         case material
+        case userId = "user_id"
         case weight
         case imageUrl = "image_url"
         case notes
