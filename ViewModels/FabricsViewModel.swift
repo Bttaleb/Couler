@@ -28,10 +28,13 @@ final class FabricsViewModel {
         }
     }
 
-    func createFabric(name: String, weight: Fabric.FabricWeight, userId: UUID, material: String)
+    func createFabric(
+        name: String, weight: Fabric.FabricWeight, userId: UUID, material: String, notes: String?
+    )
         async
     {
-        let newFabric = Fabric(userId: userId, name: name, material: material, weight: weight)
+        let newFabric = Fabric(
+            userId: userId, name: name, material: material, weight: weight, notes: notes)
         do {
             _ = try await DatabaseService.shared.createFabric(newFabric)
             await loadFabric()
