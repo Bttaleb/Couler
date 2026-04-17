@@ -9,16 +9,17 @@ import Foundation
 import SwiftUI
 
 struct FabricsLibView: View {
+
     @State private var viewModel = FabricsViewModel(
-        userId: UUID()
+        userId: UUID()  // Library is a STATE -> View updates with the User's actions
     )
     @State private var isShowingSheet = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(viewModel.fabrics, id: \.id) { fabric in
-                    Text(fabric.name)
+        NavigationStack {  //In a view we have a navigation stack (clickable stack)
+            List {  //The stack shows a list -> What are we showing in the list?
+                ForEach(viewModel.fabrics, id: \.id) {  //For each fabric we have (using its id)
+                    fabric in Text(fabric.name)  //Display its name
                 }
                 .onDelete { indexSet in
                     Task {
@@ -47,9 +48,7 @@ struct FabricsLibView: View {
             .sheet(
                 isPresented: $isShowingSheet
             ) {
-                Text(
-                    "Sheet"
-                )
+                FabricsDetailView(viewModel: viewModel)  // Pass the viewModel in the sheet
             }
         }
     }

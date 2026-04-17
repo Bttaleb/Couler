@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Environment(AuthManager.self) private var authManager
-    
+    @Environment(AuthManager.self) private var authManager  // Setup authManager for user environment
+
     var body: some View {
         Group {
             switch authManager.authState {
@@ -18,16 +18,7 @@ struct ContentView: View {
             case .notAuthenticated:
                 LoginView()
             case .authenticated:
-                VStack {
-                    Image(systemName: "globe")
-                        .imageScale(.large)
-                        .foregroundStyle(.tint)
-                    Text("Hello, world!")
-                    Button("Sign out") {
-                        Task { await authManager.signOut() }
-                    }
-                }
-                .padding()
+                FabricsLibView()
             }
         }
         // attach task to group to configure user's auth state

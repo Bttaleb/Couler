@@ -9,25 +9,26 @@ import Foundation
 
 @Observable @MainActor
 final class AuthManager {
-    private let service: SupabaseAuthService
+    private let service: AuthService
     var authState: AuthenticationState = .notDetermined
     var currentUserId: UUID?
     var error: Error?
-    init(service: SupabaseAuthService) {
+
+    init(service: AuthService) {
         self.service = service
     }
-    
+
     func login(withEmail email: String, password: String) async {
         do {
-            self.authState = try await service.login(withEmail: email, password: password) // if try fails, hit the catch block
-            currentUserId = service.getUserId() // grab user's unqiue ID at login
-            
+            self.authState = try await service.login(withEmail: email, password: password)  // if try fails, hit the catch block
+            currentUserId = service.getUserId()  // grab user's unqiue ID at login
+
         } catch {
             self.error = error
             print("DEBUG: Error logging in \(error)")
         }
     }
-    
+
     // create user on backend
     func signUp(withEmail email: String, password: String) async {
         do {
@@ -37,17 +38,17 @@ final class AuthManager {
             print("DEBUG: Error signing up \(error)")
         }
     }
-    
+
     func signOut() async {
         do {
-            try await service.signOut() // sign out on server side
-            self.authState = .notAuthenticated // sign out on client side
+            try await service.signOut()  // sign out on server side
+            self.authState = .notAuthenticated  // sign out on client side
         } catch {
             self.error = error
             print("DEBUG: Error signing out \(error)")
         }
     }
-    
+
     // if user logged in show main UI, if not show login UI
     func getAuthState() async {
         do {
