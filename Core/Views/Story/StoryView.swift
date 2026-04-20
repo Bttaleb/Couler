@@ -10,7 +10,7 @@ import SwiftUI
 struct StoryView: View {
     var body: some View {
         NavigationStack {
-            Text("TELL YOUR STORY VIEW")
+            Text("TELL YOUR STORY")
         } // navstack ending brace
         .navigationBarBackButtonHidden()
     } // var body ending brace
