@@ -28,8 +28,8 @@ final class LooksViewModel {
         }
     }
 
-    func createLook(name: String, collectionId: UUID, garment: [Garment]) async {
-        let newLook = Look(collectionId: collectionId, name: name, garment: garment)
+    func createLook(name: String) async {
+        let newLook = Look(collectionId: self.collectionId, name: name)
         do {
             _ = try await DatabaseService.shared.createLook(newLook)
             await loadLook()
