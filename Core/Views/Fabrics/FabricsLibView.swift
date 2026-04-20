@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 
 struct FabricsLibView: View {
-
+    @Environment(AuthManager.self) private var authManager
     @State private var viewModel = FabricsViewModel(
         userId: UUID()  // Library is a STATE -> View updates with the User's actions
     )
