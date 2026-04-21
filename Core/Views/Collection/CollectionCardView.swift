@@ -18,7 +18,7 @@ struct CollectionCardView: View {
 }
 
 #Preview {
-    CollectionsCardView(
+    CollectionCardView(
         collection: Collection(
             teamId: UUID(), userId: UUID(), name: "Something", season: "Winter",
             narrative: "I love snow", status: Collection.Status.delivered))
