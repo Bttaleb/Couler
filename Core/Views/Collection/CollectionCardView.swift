@@ -8,7 +8,7 @@ struct CollectionCardView: View {
         VStack {
             //Show the collection's image
             Rectangle().fill(Color(.systemGray6))
-                .frame(maxWidth: .infinity, height: 150)
+                .frame(width: .infinity, height: 150)
             Text(collection.name)
                 .fontWeight(.bold)
                 .font(.headline)
