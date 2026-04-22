@@ -42,7 +42,7 @@ struct CollectionLibView: View {
                     Button("+") { isShowingSheet = true }
                 }
             }.sheet(isPresented: $isShowingSheet) {
-                Text("TODO: Create collecttion")
+                CollectionCreateView(viewModel: viewModel)
             }
         }
     }

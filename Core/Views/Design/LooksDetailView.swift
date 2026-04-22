@@ -34,16 +34,27 @@ struct LooksDetailView: View {
                     GridItem(.adaptive(minimum: 150)),
                     GridItem(.adaptive(minimum: 150)),
                 ]) {
-                    ForEach(viewModel.garments, id: \.id) { garments in
+                    ForEach(viewModel.garments, id: \.id) { garment in
                         NavigationLink {
                             GarmentsDetailView(garment: garment)
                         } label: {
-                            Text(garment.name)
+                            Text(garment.name ?? "Untitled")
                         }
                         .buttonStyle(.plain)
                     }
                 }
+                .padding(10)
             }
+        }
+        .navigationTitle(look.name)
+        .task { await viewModel.loadGarment() }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("+") { isShowingSheet = true }
+            }
+        }
+        .sheet(isPresented: $isShowingSheet) {
+            Text("TODO: create garment")
         }
     }
 }

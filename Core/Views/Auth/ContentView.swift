@@ -18,7 +18,12 @@ struct ContentView: View {
             case .notAuthenticated:
                 LoginView()
             case .authenticated:
-                FabricsLibView()
+                TabView {
+                    CollectionLibView()
+                        .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
+                    FabricsLibView()
+                        .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }
+                }
             }
         }
         // attach task to group to configure user's auth state
