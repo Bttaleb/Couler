@@ -12,7 +12,7 @@ struct Garment: Codable, Identifiable, Hashable, Sendable {
     let id: UUID = UUID()
     let lookId: UUID
     var type: GarmentType?
-    var name: String?
+    var name: String
     var fitNote: FitNote?
     var sortOrder: Int?
     let createdAt: Date = Date()

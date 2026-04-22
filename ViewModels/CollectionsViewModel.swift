@@ -12,7 +12,7 @@ final class CollectionsViewModel {
     var collections: [Collection] = []
     var isLoading = true
     var error: String?
-    
+
     func loadCollections() async {
         isLoading = true
         defer { isLoading = false }
@@ -22,9 +22,10 @@ final class CollectionsViewModel {
             self.error = error.localizedDescription
         }
     }
-    
-    func createCollection(name: String, season: String, userId: UUID) async {
-        let newCollection = Collection(userId: userId, name: name, season: season)
+
+    func createCollection(name: String, season: String?, narrative: String?, userId: UUID) async {
+        let newCollection = Collection(
+            userId: userId, name: name, season: season, narrative: narrative)
         do {
             _ = try await DatabaseService.shared.createCollection(newCollection)
             await loadCollections()
@@ -32,7 +33,7 @@ final class CollectionsViewModel {
             self.error = error.localizedDescription
         }
     }
-    
+
     func updateCollection(collection: Collection) async {
         do {
             try await DatabaseService.shared.updateCollection(collection)
@@ -41,7 +42,7 @@ final class CollectionsViewModel {
             self.error = error.localizedDescription
         }
     }
-    
+
     func deleteCollection(collection: Collection) async {
         do {
             try await DatabaseService.shared.deleteCollection(id: collection.id)
@@ -51,4 +52,3 @@ final class CollectionsViewModel {
         }
     }
 }
-

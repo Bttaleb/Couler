@@ -23,7 +23,7 @@ struct FabricsCardView: View {
                 }
             } else {
                 Image(systemName: "photo")
-                    .frame(width: .infinity, height: 150)
+                    .frame(maxWidth: .infinity, minHeight: 150)
                     .background(Color(.systemGray5))
             }
             Text(fabric.name)
