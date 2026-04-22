@@ -58,7 +58,7 @@ struct CollectionDetailView: View {
             }
         }
         .sheet(isPresented: $isShowingSheet) {
-            Text("TODO: create Look")
+            LookCreateView(viewModel: viewModel)
         }
     }
 }

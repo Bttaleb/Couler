@@ -28,9 +28,11 @@ final class CollectionsViewModel {
             userId: userId, name: name, season: season, narrative: narrative)
         do {
             _ = try await DatabaseService.shared.createCollection(newCollection)
+            print("DEBUG: Created collection '\(name)' for user \(userId)")
             await loadCollections()
         } catch {
             self.error = error.localizedDescription
+            print("DEBUG: createCollection FAILED — \(error)")
         }
     }
 
