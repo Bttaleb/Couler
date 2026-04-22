@@ -33,6 +33,7 @@ final class AuthManager {
     func signUp(withEmail email: String, password: String) async {
         do {
             self.authState = try await service.signUp(withEmail: email, password: password)
+            currentUserId = service.getUserId()
         } catch {
             self.error = error
             print("DEBUG: Error signing up \(error)")
@@ -53,6 +54,9 @@ final class AuthManager {
     func getAuthState() async {
         do {
             self.authState = try await service.getAuthState()
+            if self.authState == .authenticated {
+                currentUserId = service.getUserId()
+            }
         } catch {
             self.error = error
             print("DEBUG: Error getting auth state \(error)")

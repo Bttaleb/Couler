@@ -11,6 +11,7 @@ import Foundation
 final class LooksViewModel {
     let collectionId: UUID
     var looks: [Look] = []
+    var designerNotes: String?
     var isLoading = true
     var error: String?
 
@@ -28,8 +29,9 @@ final class LooksViewModel {
         }
     }
 
-    func createLook(name: String) async {
-        let newLook = Look(collectionId: self.collectionId, name: name)
+    func createLook(name: String, designerNotes: String?) async {
+        let newLook = Look(
+            collectionId: self.collectionId, name: name, designerNotes: designerNotes)
         do {
             _ = try await DatabaseService.shared.createLook(newLook)
             await loadLook()
