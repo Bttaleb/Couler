@@ -25,7 +25,7 @@ final class CollectionsViewModel {
 
     func createCollection(name: String, season: String?, narrative: String?, userId: UUID) async {
         let newCollection = Collection(
-            userId: userId, name: name, season: season, narrative: narrative)
+            id: UUID(), userId: userId, name: name, season: season, narrative: narrative)
         do {
             _ = try await DatabaseService.shared.createCollection(newCollection)
             print("DEBUG: Created collection '\(name)' for user \(userId)")

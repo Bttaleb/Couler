@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Supabase
 
 @Observable
 final class LooksViewModel {
@@ -14,7 +15,7 @@ final class LooksViewModel {
     var isLoading = true
     var error: String?
 
-    //skip network calls and mutate looks in memorey
+    //skip network calls and mutate looks in memory
     //no supabase used
     var isPreview: Bool = false
 
@@ -49,7 +50,11 @@ final class LooksViewModel {
             looks.append(newLook)
             return newLook.id
         }
+
         do {
+            let session = try await supabase.auth.session
+            print(
+                "DEBUG: creating look uid = \(session.user.id) collectionId = \(self.collectionId)")
             let created = try await DatabaseService.shared.createLook(newLook)
             await loadLook()
             return created.id

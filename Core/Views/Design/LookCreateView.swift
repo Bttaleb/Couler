@@ -82,6 +82,7 @@ struct LookCreateView: View {
         }
     }
 
+    // Reusable fields for name and their bindings
     private func field(label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).foregroundStyle(.coulerGray)

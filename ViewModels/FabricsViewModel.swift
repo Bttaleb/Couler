@@ -28,18 +28,21 @@ final class FabricsViewModel {
         }
     }
 
+    @discardableResult
     func createFabric(
         name: String, weight: Fabric.FabricWeight, userId: UUID, material: String, notes: String?
-    )
-        async
-    {
+    ) async -> UUID? {
         let newFabric = Fabric(
             userId: userId, name: name, material: material, weight: weight, notes: notes)
         do {
-            _ = try await DatabaseService.shared.createFabric(newFabric)
+            let created = try await DatabaseService.shared.createFabric(newFabric)
+            print("DEBUG: Created fabric '\(name)' for user \(userId)")
             await loadFabric()
+            return created.id
         } catch {
             self.error = error.localizedDescription
+            print("DEBUG: createFabric FAILED — \(error)")
+            return nil
         }
     }
 
