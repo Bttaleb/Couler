@@ -13,12 +13,18 @@ final class LooksViewModel {
     var looks: [Look] = []
     var isLoading = true
     var error: String?
+    
+    
+    //skip network calls and mutate looks in memorey
+    //no supabase used
+    var isPreview: Bool = false
 
     init(collectionId: UUID) {
         self.collectionId = collectionId
     }
 
     func loadLook() async {
+        if isPreview { isLoading = false; return }
         isLoading = true
         defer { isLoading = false }
         do {
@@ -28,31 +34,59 @@ final class LooksViewModel {
         }
     }
 
-    func createLook(name: String) async {
-        let newLook = Look(collectionId: self.collectionId, name: name)
+    // returns the new looks id on succ and nill if the write failed
+    @discardableResult
+    func createLook(name: String) async -> UUID? {
+        let newLook = Look(
+            collectionId: self.collectionId,
+            name: name,
+            sortOrder: looks.count
+        )
+        if isPreview {
+            looks.append(newLook)
+            return newLook.id
+        }
         do {
-            _ = try await DatabaseService.shared.createLook(newLook)
+            let created = try await DatabaseService.shared.createLook(newLook)
             await loadLook()
+            return created.id
         } catch {
             self.error = error.localizedDescription
+            return nil
         }
     }
 
-    func updateLook(looks: Look) async {
+    @discardableResult
+    func updateLook(_ look: Look) async -> Bool {
+        if isPreview {
+            if let idx = looks.firstIndex(where: { $0.id == look.id }) {
+                looks[idx] = look
+            }
+            return true
+        }
         do {
-            try await DatabaseService.shared.updateLook(looks)
+            try await DatabaseService.shared.updateLook(look)
             await loadLook()
+            return true
         } catch {
             self.error = error.localizedDescription
+            return false
         }
     }
 
-    func deleteLook(looks: Look) async {
+    @discardableResult
+    func deleteLook(_ look: Look) async -> Bool {
+        if isPreview {
+            looks.removeAll { $0.id == look.id }
+            return true
+        }
         do {
-            try await DatabaseService.shared.deleteLook(id: looks.id)
+            try await DatabaseService.shared.deleteLook(id: look.id)
             await loadLook()
+            return true
         } catch {
             self.error = error.localizedDescription
+            return false
         }
     }
 }
