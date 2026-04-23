@@ -17,6 +17,21 @@ struct LookCreateView: View {
             }
         }
     }
+
+    private var buttonRow: some View {
+        HStack(spacing: 16) {
+            Button {
+                dismiss()
+            } label: {
+                Text("Cancel")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .foregroundStyle(Color.black)
+                    .background(Color.coulerCream)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+        }
+    }
     private func field(label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).foregroundStyle(.coulerGray)
