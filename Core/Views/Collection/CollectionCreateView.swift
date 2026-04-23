@@ -98,7 +98,10 @@ struct CollectionCreateView: View {
     }
 
     private func save() {
-        guard let uid = authManager.currentUserId else { return }
+        guard let uid = authManager.currentUserId else {
+            print("DEBUG: save() bailed — authManager.currentUserId is nil")
+            return
+        }
         isSaving = true
         Task {
             await viewModel.createCollection(

@@ -11,6 +11,7 @@ import Foundation
 final class LooksViewModel {
     let collectionId: UUID
     var looks: [Look] = []
+    var designerNotes: String?
     var isLoading = true
     var error: String?
     
@@ -34,13 +35,14 @@ final class LooksViewModel {
         }
     }
 
-    // returns the new looks id on succ and nill if the write failed
+    /// Returns the new look's id on success, nil if the write failed.
     @discardableResult
-    func createLook(name: String) async -> UUID? {
+    func createLook(name: String, designerNotes: String? = nil) async -> UUID? {
         let newLook = Look(
             collectionId: self.collectionId,
             name: name,
-            sortOrder: looks.count
+            sortOrder: looks.count,
+            designerNotes: designerNotes
         )
         if isPreview {
             looks.append(newLook)
