@@ -1,8 +1,10 @@
-//
 //  LooksDetailView.swift
 //  Atelier
 //
-//  Created by Bassel Taleb on 4/1/26.
+// View/Work on existing Look
+// User taps an existing Look card
+// Input: A specific look
+// Output: Show its garments, lets user add/edit them
 //
 
 import Foundation

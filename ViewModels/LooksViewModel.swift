@@ -11,11 +11,9 @@ import Foundation
 final class LooksViewModel {
     let collectionId: UUID
     var looks: [Look] = []
-    var designerNotes: String?
     var isLoading = true
     var error: String?
-    
-    
+
     //skip network calls and mutate looks in memorey
     //no supabase used
     var isPreview: Bool = false
@@ -25,7 +23,10 @@ final class LooksViewModel {
     }
 
     func loadLook() async {
-        if isPreview { isLoading = false; return }
+        if isPreview {
+            isLoading = false
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         do {
