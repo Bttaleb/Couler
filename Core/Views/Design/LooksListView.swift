@@ -43,10 +43,10 @@ struct LooksListView: View {
         .background(
             RoundedRectangle(cornerRadius: DesignRailPalette.cardRadius)
                 .fill(DesignRailPalette.card)
+                .shadow(color: Color.black.opacity(0.25), radius: 2, x: 0, y: 4)
         )
         .padding(8)
         .frame(maxWidth: 220, maxHeight: .infinity, alignment: .topLeading)
-        .background(DesignRailPalette.page)
         .task {
             await viewModel.loadLook()
             if selectedLookId == nil {
@@ -221,4 +221,5 @@ private enum DesignRailPalette {
     vm.isLoading = false
     return LooksListView(viewModel: vm, selectedLookId: $selected)
         .frame(width: 220, height: 760)
+
 }
