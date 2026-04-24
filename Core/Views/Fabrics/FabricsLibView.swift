@@ -10,9 +10,7 @@ import SwiftUI
 
 struct FabricsLibView: View {
     @Environment(AuthManager.self) private var authManager
-    @State private var viewModel = FabricsViewModel(
-        userId: UUID()  // Library is a STATE -> View updates with the User's actions
-    )
+    @State private var viewModel = FabricsViewModel()
     @State private var isShowingSheet = false
 
     var body: some View {
@@ -37,10 +35,10 @@ struct FabricsLibView: View {
                             )
                     }
                 }
-                .task {
-                    await viewModel
-                        .loadFabric()
-                }
+            }
+            .task {
+                viewModel.userId = authManager.currentUserId
+                await viewModel.loadFabric()
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

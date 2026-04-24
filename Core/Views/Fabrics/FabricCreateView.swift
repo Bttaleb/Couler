@@ -9,7 +9,6 @@ import Foundation
 import SwiftUI
 
 struct FabricCreateView: View {
-    @Environment(AuthManager.self) private var authManager
     @Environment(\.dismiss) private var dismiss
 
     let viewModel: FabricsViewModel
@@ -105,17 +104,12 @@ struct FabricCreateView: View {
     }
 
     private func save() {
-        guard let uid = authManager.currentUserId else {
-            errorMessage = "Not logged in"
-            return
-        }
         errorMessage = nil
         isSaving = true
         Task {
             let newId = await viewModel.createFabric(
                 name: name,
                 weight: fabricWeight,
-                userId: uid,
                 material: material,
                 notes: notes.isEmpty ? nil : notes
             )
@@ -139,6 +133,7 @@ struct FabricCreateView: View {
 }
 
 #Preview {
-    FabricCreateView(viewModel: FabricsViewModel(userId: UUID()))
-        .environment(AuthManager(service: SupabaseAuthService()))
+    let vm = FabricsViewModel()
+    vm.userId = UUID()
+    return FabricCreateView(viewModel: vm)
 }
