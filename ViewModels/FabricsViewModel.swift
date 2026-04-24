@@ -9,13 +9,13 @@ import Foundation
 
 @Observable
 final class FabricsViewModel {
-    let userId: UUID
+    var userId: UUID?
     var fabrics: [Fabric] = []
     var isLoading = true
     var error: String?
 
-    init(userId: UUID) {
-        self.userId = userId
+    init() {
+
     }
 
     func loadFabric() async {
@@ -29,17 +29,18 @@ final class FabricsViewModel {
     }
 
     func createFabric(
-        name: String, weight: Fabric.FabricWeight, userId: UUID, material: String, notes: String?
-    )
-        async
-    {
+        name: String, weight: Fabric.FabricWeight, material: String, notes: String?
+    ) async {
+        guard let userId else { return }
         let newFabric = Fabric(
             userId: userId, name: name, material: material, weight: weight, notes: notes)
         do {
             _ = try await DatabaseService.shared.createFabric(newFabric)
+            print("DEBUG: Created fabric '\(name)' for user \(userId)")
             await loadFabric()
         } catch {
             self.error = error.localizedDescription
+            print("DEBUG: createFabric FAILED — \(error)")
         }
     }
 
