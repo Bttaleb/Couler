@@ -1,10 +1,12 @@
 //
-//  DrawingCanvasView.swift
+//  DrawingCanvaView.swift
 //  Atelier
 //
-//  Created by Emily Her on 4/22/26.
+//  Created by Emily Her on 4/24/26.
 //
+
 import SwiftUI
+
 struct DrawingCanvasView: View {
     var body: some View {
         ZStack {
@@ -29,14 +31,15 @@ struct DrawingCanvasView: View {
                         .frame(width: 150, height: 35)
                     
                 ) // button overlay
-            }.padding(.bottom,670)
-             .padding(.leading,400)
-             .foregroundStyle(.black) // vstack
+            }
+            .padding(.bottom,670)
+            .padding(.leading,400)
+            .foregroundStyle(.black)
         }
     } // var body
 } // struct
     
-    #Preview {
-        DrawingCanvasView()
-    }
+#Preview {
+    DrawingCanvasView()
+}
 
