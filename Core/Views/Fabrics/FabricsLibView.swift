@@ -10,16 +10,18 @@ import SwiftUI
 
 struct FabricsLibView: View {
     @Environment(AuthManager.self) private var authManager
-    @State private var viewModel = FabricsViewModel(
-        userId: UUID()  // Library is a STATE -> View updates with the User's actions
-    )
+    @State private var viewModel = FabricsViewModel()
     @State private var isShowingSheet = false
 
     var body: some View {
         NavigationStack {  //In a view we have a navigation stack (clickable stack)
             List {  //The stack shows a list -> What are we showing in the list?
-                ForEach(viewModel.fabrics, id: \.id) {  //For each fabric we have (using its id)
-                    fabric in Text(fabric.name)  //Display its name
+                ForEach(viewModel.fabrics, id: \.id) { fabric in
+                    NavigationLink {
+                        FabricDetailView(fabric: fabric)
+                    } label: {
+                        Text(fabric.name)
+                    }
                 }
                 .onDelete { indexSet in
                     Task {
@@ -33,10 +35,10 @@ struct FabricsLibView: View {
                             )
                     }
                 }
-                .task {
-                    await viewModel
-                        .loadFabric()
-                }
+            }
+            .task {
+                viewModel.userId = authManager.currentUserId
+                await viewModel.loadFabric()
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -48,7 +50,7 @@ struct FabricsLibView: View {
             .sheet(
                 isPresented: $isShowingSheet
             ) {
-                FabricsDetailView(viewModel: viewModel)  // Pass the viewModel in the sheet
+                FabricCreateView(viewModel: viewModel)  // Sheet = create flow
             }
         }
     }
