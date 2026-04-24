@@ -6,6 +6,7 @@ final class GarmentsViewModel {
     var garments: [Garment] = []
     var isLoading = true
     var error: String?
+    var isPreview: Bool = false
 
     // init lookId for setting
     init(looksId: UUID) {
@@ -13,7 +14,10 @@ final class GarmentsViewModel {
     }
 
     func loadGarment() async {
-        isLoading = true
+        if isPreview {
+            isLoading = true
+            return
+        }
         defer { isLoading = false }
         do {
             garments = try await DatabaseService.shared.fetchGarments(forLook: looksId)
@@ -22,8 +26,9 @@ final class GarmentsViewModel {
         }
     }
 
-    func createGarment(name: String, looksId: UUID, fabric: [Fabric]) async {
-        let newGarment = Garment(lookId: looksId, name: name, fabric: fabric)
+    func createGarment(name: String, type: Garment.GarmentType?) async -> UUID? {
+        let newGarment = Garment(
+            lookId: looksId, name: name, fabric: fabric)
         do {
             _ = try await DatabaseService.shared.createGarment(newGarment)
         } catch {

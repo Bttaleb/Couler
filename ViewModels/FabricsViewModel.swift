@@ -19,10 +19,11 @@ final class FabricsViewModel {
     }
 
     func loadFabric() async {
+        guard let userId else { return }
         isLoading = true
         defer { isLoading = false }
         do {
-            self.fabrics = try await DatabaseService.shared.fetchFabrics()
+            self.fabrics = try await DatabaseService.shared.fetchFabrics(userId: userId)
         } catch {
             self.error = error.localizedDescription
         }

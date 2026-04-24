@@ -17,9 +17,10 @@ final class DatabaseService: Sendable {
 
     // MARK: - Collections
 
-    func fetchCollections() async throws -> [Collection] {
+    func fetchCollections(userId: UUID) async throws -> [Collection] {
         try await supabase.from("collections")
             .select()
+            .eq("user_id", value: userId)
             .order("created_at", ascending: false)
             .execute()
             .value
@@ -118,9 +119,10 @@ final class DatabaseService: Sendable {
 
     // MARK: - Fabrics
 
-    func fetchFabrics() async throws -> [Fabric] {
+    func fetchFabrics(userId: UUID) async throws -> [Fabric] {
         try await supabase.from("fabrics")
             .select()
+            .eq("user_id", value: userId)
             .order("created_at", ascending: false)
             .execute()
             .value
