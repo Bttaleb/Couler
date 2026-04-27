@@ -36,7 +36,10 @@ struct CollectionLibView: View {
                 }
             }
             .navigationTitle("Collections")
-            .task { await viewModel.loadCollections() }
+            .task {
+                viewModel.userId = authManager.currentUserId
+                await viewModel.loadCollections()
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("+") { isShowingSheet = true }
