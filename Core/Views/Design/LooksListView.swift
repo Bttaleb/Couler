@@ -13,8 +13,8 @@ struct LooksListView: View {
     @Bindable var viewModel: LooksViewModel
     @Binding var selectedLookId: UUID?
 
-    @State private var renamingLookId: UUID?
-    @State private var draftName: String = ""
+    @State var renamingLookId: UUID?
+    @State  var draftName: String = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -166,7 +166,7 @@ struct LooksListView: View {
     }
 }
 
-private struct LookRailRow: View {
+ struct LookRailRow: View {
     let look: Look
     let isSelected: Bool
     let onTap: () -> Void
