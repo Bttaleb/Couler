@@ -5,6 +5,7 @@ struct CollectionLibView: View {
     @Environment(AuthManager.self) private var authManager
     @State private var viewModel = CollectionsViewModel()
     @State private var isShowingSheet = false
+    @State private var showSignOutConfirm = false
 
     var body: some View {
         NavigationStack {
@@ -43,6 +44,17 @@ struct CollectionLibView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("+") { isShowingSheet = true }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        //signout
+                        showSignOutConfirm = true
+                        Task {
+                            await authManager.signOut()
+                        }
+                    } label: {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                    }
                 }
             }.sheet(isPresented: $isShowingSheet) {
                 CollectionCreateView(viewModel: viewModel)
