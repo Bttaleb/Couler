@@ -1,4 +1,5 @@
 import Foundation
+import Supabase
 
 @Observable
 final class GarmentsViewModel {
@@ -15,9 +16,10 @@ final class GarmentsViewModel {
 
     func loadGarment() async {
         if isPreview {
-            isLoading = true
+            isLoading = false
             return
         }
+        isLoading = true
         defer { isLoading = false }
         do {
             garments = try await DatabaseService.shared.fetchGarments(forLook: looksId)
@@ -26,31 +28,56 @@ final class GarmentsViewModel {
         }
     }
 
+    @discardableResult
     func createGarment(name: String, type: Garment.GarmentType?) async -> UUID? {
         let newGarment = Garment(
-            lookId: looksId, name: name, fabric: fabric)
+            lookId: self.looksId,
+            type: type,
+            name: name
+        )
+        if isPreview {
+            garments.append(newGarment)
+            return newGarment.id
+        }
         do {
-            _ = try await DatabaseService.shared.createGarment(newGarment)
+            let session = try await supabase.auth.session
+            print(
+                "DEBUG: creating garment uid = \(session.user.id) lookId = \(self.looksId)")
+            let created = try await DatabaseService.shared.createGarment(newGarment)
+            await loadGarment()
+            return created.id
         } catch {
             self.error = error.localizedDescription
+            return nil
         }
     }
 
-    func updateGarment(garments: Garment) async {
+    @discardableResult
+    func updateGarment(_ garment: Garment) async -> Bool {
+        if isPreview {
+            if let idx = garments.firstIndex(where: { $0.id == garment.id }) {
+                garments[idx] = garment
+            }
+            return true
+        }
         do {
-            try await DatabaseService.shared.updateGarment(garments)
+            try await DatabaseService.shared.updateGarment(garment)
             await loadGarment()
+            return true
         } catch {
             self.error = error.localizedDescription
+            return false
         }
     }
 
-    func deleteGarment(garments: Garment) async {
+    func deleteGarment(_ garment: Garment) async -> Bool {
         do {
-            try await DatabaseService.shared.deleteGarment(id: garments.id)
+            try await DatabaseService.shared.deleteGarment(id: garment.id)
             await loadGarment()
+            return true
         } catch {
             self.error = error.localizedDescription
+            return false
         }
     }
 }
