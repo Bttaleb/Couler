@@ -8,14 +8,23 @@
 import SwiftUI
 
 struct StoryView: View {
+    @State private var currentStep: Int = 0
+
     var body: some View {
         NavigationStack {
-            Text("TELL YOUR STORY")
-        } // navstack ending brace
-        .navigationBarBackButtonHidden()
+            ZStack {
+                Color.coulerCream
+                    .ignoresSafeArea()
+                VStack {
+                    MainHeaderView(seasonName: "", currentStep: $currentStep)
+                    MoodboardView(currentStep: $currentStep)
+                } // vstack ending brace
+            } // zstack ending brace
+        } // nav stack ending brace
     } // var body ending brace
-} // struct ending brace
-
+} // main struct ending brace
+   
 #Preview {
+    @Previewable @State var currentStep = 0
     StoryView()
 }
