@@ -65,24 +65,20 @@ struct LookCreateView: View {
         }
     }
 
-    //Happy path: fill name, save -> dismisses, look appears in grid
-    //Sad Path: kill wifi, hit save -> sheet stays open, red error message, button re-enables
-    private func save() {
-        errorMessage = nil
-        isSaving = true
-        Task {
-            let newId = await viewModel.createLook(
-                name: name, designerNotes: designerNotes.isEmpty ? nil : designerNotes)
-            isSaving = false
-            if newId != nil {
+    private var buttonRow: some View {
+        HStack(spacing: 16) {
+            Button {
                 dismiss()
-            } else {
-                errorMessage = viewModel.error ?? "Couldn't save, try again"
+            } label: {
+                Text("Cancel")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .foregroundStyle(Color.black)
+                    .background(Color.coulerCream)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         }
     }
-
-    // Reusable fields for name and their bindings
     private func field(label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).foregroundStyle(.coulerGray)
