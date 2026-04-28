@@ -4,5 +4,38 @@
 //
 //  Created by Bassel Taleb on 4/1/26.
 //
+import SwiftUI
 
-import Foundation
+struct GarmentTagView: View {
+    var body: some View {
+        ZStack{
+            Rectangle()
+                .foregroundStyle(.white)
+                .clipShape(.rect(cornerRadius: 20))
+                .frame(width:300,height: 400)
+            
+            Text("Looks Details")
+                .bold()
+                .font(.largeTitle)
+                .padding(.bottom,300)
+                .padding(.trailing,50)
+            Text("""
+            Document the process 
+            using the tools below
+            """)
+            .font(.system(size:15))
+               .padding(.trailing,50)
+                .foregroundStyle(.coulerGray)
+                .padding(.bottom,200)
+                .multilineTextAlignment(.center)
+            
+           GarmentTagModel()
+                .frame(width:320,height:250)
+                .padding(.top,100)
+        }
+        
+    }
+}
+#Preview {
+    GarmentTagView()
+}
