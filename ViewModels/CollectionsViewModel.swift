@@ -9,15 +9,17 @@ import Foundation
 
 @Observable
 final class CollectionsViewModel {
+    var userId: UUID?
     var collections: [Collection] = []
     var isLoading = true
     var error: String?
 
     func loadCollections() async {
+        guard let userId else { return }
         isLoading = true
         defer { isLoading = false }
         do {
-            self.collections = try await DatabaseService.shared.fetchCollections()
+            self.collections = try await DatabaseService.shared.fetchCollections(userId: userId)
         } catch {
             self.error = error.localizedDescription
         }
@@ -25,7 +27,7 @@ final class CollectionsViewModel {
 
     func createCollection(name: String, season: String?, narrative: String?, userId: UUID) async {
         let newCollection = Collection(
-            userId: userId, name: name, season: season, narrative: narrative)
+            id: UUID(), userId: userId, name: name, season: season, narrative: narrative)
         do {
             _ = try await DatabaseService.shared.createCollection(newCollection)
             print("DEBUG: Created collection '\(name)' for user \(userId)")

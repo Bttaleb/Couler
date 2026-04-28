@@ -9,7 +9,7 @@
 import Foundation
 
 struct Collection: Codable, Identifiable, Hashable, Sendable {
-    let id: UUID = UUID()
+    let id: UUID
     var teamId: UUID?
     let userId: UUID
     var name: String
