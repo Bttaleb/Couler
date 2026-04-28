@@ -38,10 +38,10 @@ struct MoodboardItem: View {
                 let snappedX = round(value.location.x / gridSpacing) * gridSpacing
                 let snappedY = round(value.location.y / gridSpacing) * gridSpacing
                 
-                let minX: CGFloat = 135 // left-side boundary
-                let maxX: CGFloat = 585 // right-side boundary
-                let minY: CGFloat = 110 // top boundary
-                let maxY: CGFloat = 850 // bottom boundary
+                let minX: CGFloat = 100 // left-side boundary
+                let maxX: CGFloat = 730 // right-side boundary
+                let minY: CGFloat = 100 // top boundary
+                let maxY: CGFloat = 600 // bottom boundary
                 
                 item.position = CGPoint(
                     x: max(minX, min(snappedX, maxX)),
@@ -54,59 +54,113 @@ struct MoodboardItem: View {
 } // moodboard item ending brace
 
 struct MoodboardView: View {
+    @Binding var currentStep: Int
+    @State private var isShowingDesignView = false
     @State private var items: [UserPhotos] = []
     @State private var selectedPickerItems: [PhotosPickerItem] = []
         
     var body: some View {
-        ZStack {
-            VStack (spacing: 0) {
-                // The Moodboard Canvas
-                PhotosPicker(selection: $selectedPickerItems, matching: .images) {
-                    Image(systemName: "plus.circle.fill").font(.system(size: 30))
-                } // photo picker ending brace
-                .padding(.leading, 1230)
+        NavigationStack {
+            ZStack {
+                Color("coulerCream")
+                    .ignoresSafeArea()
                 
-                HStack {
-                    ZStack {
-                        Color.coulerCream
-                            .edgesIgnoringSafeArea(.bottom)
+                VStack {
+                    // The Moodboard Canvas
+                    Spacer()
+                    
+                    HStack {
+                        VStack (alignment: .leading) {
+                            Text("Tell Your Story")
+                                .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
+                            Text("Currate the visual language of your collection")
+                                .foregroundStyle(.gray)
+                                .font(.system(size: 14, design: .default).width(.expanded))
+                        } // header + subheader vstack ending brace
                         
-                        ForEach($items) { $item in
-                            MoodboardItem(item: $item) {
-                                items.removeAll { $0.id == item.id }
-                            } // moodboard item ending brace
-                        } // for each ending brace
-                    } // zstack ending brace
+                        Spacer()
+                        
+                        PhotosPicker(selection: $selectedPickerItems, matching: .images) {
+                            Image(systemName: "plus.circle.fill").font(.system(size: 30))
+                                .tint(Color.black)
+                        } // photo picker ending brace
+                    } // hstack ending brace
+                    .padding(.horizontal, 40)
                     
-                    NarrativeView()
                     
-                } // hstack ending brace
-                .onChange(of: selectedPickerItems) { oldValue, newItems in
-                    Task {
-                        for item in newItems {
-                            if let data = try? await item.loadTransferable(type: Data.self),
-                               let uiImage = UIImage(data: data) {
-                                
-                                let newPhoto = UserPhotos (
-                                    image: Image(uiImage: uiImage),
-                                    position: CGPoint(x: CGFloat.random(in: 100...300),y: CGFloat.random(in: 100...500))
-                                ) // new photo ending brace
-                                
-                                await MainActor.run {
-                                    items.append(newPhoto)
-                                } // await ending brace
-                            } // ui image ending brace
-                        } // for item ending brace
-                    } // task ending brace
+                    HStack (spacing: 35) {
+                        
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 20)
+                                .fill(Color.white)
+                                .shadow(color: .black.opacity(0.3), radius: 4, x: 0, y: 4)
+                            ForEach($items) { $item in
+                                MoodboardItem(item: $item) {
+                                    items.removeAll { $0.id == item.id }
+                                } // moodboard item ending brace
+                            } // for each ending brace
+                        } // zstack ending brace
+                        .frame(width: 830, height: 700)
+                        .clipped()
+                        NarrativeView()
+                    } // hstack ending brace
                     
-                    selectedPickerItems = []
+                    .onChange(of: selectedPickerItems) { oldValue, newItems in
+                        Task {
+                            for item in newItems {
+                                if let data = try? await item.loadTransferable(type: Data.self),
+                                   let uiImage = UIImage(data: data) {
+                                    
+                                    let newPhoto = UserPhotos (
+                                        image: Image(uiImage: uiImage),
+                                        position: CGPoint(x: CGFloat.random(in: 100...300),y: CGFloat.random(in: 100...500))
+                                    ) // new photo ending brace
+                                    
+                                    await MainActor.run {
+                                        items.append(newPhoto)
+                                    } // await ending brace
+                                } // ui image ending brace
+                            } // for item ending brace
+                        } // task ending brace
+                        
+                        selectedPickerItems = []
+                        
+                    } // on changed ending brace
                     
-                } // on changed ending brace
-            } // vstack ending brace
-        } // zstack ending brace
+                    Spacer()
+                    
+                    HStack {
+                        Button {
+                            withAnimation {
+                                currentStep = 1
+                            } // with animation ending brace
+                            isShowingDesignView = true
+                        } label: {
+                            HStack {
+                                Text("Continue to Design")
+                                    .font(.system(size: 18, weight: .bold, design: .default).width(.expanded))
+                                Image(systemName: "arrow.right")
+                            } // hstack ending brace
+                            .foregroundStyle(Color.white)
+                            .padding(.horizontal, 30)
+                            .padding(.vertical, 15)
+                            .buttonStyle(.bordered)
+                            .background(Color.black)
+                            .clipShape(RoundedRectangle(cornerRadius: 50))
+                        } // label ending brace
+                        .padding(.leading, 980)
+                        .padding(.bottom, 15)
+                        .navigationDestination(isPresented: $isShowingDesignView) {
+                            DesignView(collectionId: UUID(), currentStep: $currentStep)
+                        } // nav destination ending brace
+                    } // hstack ending brace
+                } // vstack ending brace
+            } // zstack ending brace
+        } // navstack ending brace
     } // var body ending brace
 } // struct ending brace
 
 #Preview {
-    MoodboardView()
+    @Previewable @State var currentStep = 0
+    MoodboardView(currentStep: $currentStep)
 }
