@@ -17,6 +17,7 @@ struct LooksDetailView: View {
 
     init(look: Look) {
         self.look = look
+        print("LD init lookdId = \(look.id)")
         self._viewModel = State(initialValue: GarmentsViewModel(looksId: look.id))
     }
 
@@ -56,7 +57,7 @@ struct LooksDetailView: View {
             }
         }
         .sheet(isPresented: $isShowingSheet) {
-            Text("TODO: create garment")
+            GarmentsCreateView(viewModel: viewModel)
         }
     }
 }

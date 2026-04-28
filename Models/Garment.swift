@@ -9,15 +9,37 @@
 import Foundation
 
 struct Garment: Codable, Identifiable, Hashable, Sendable {
-    let id: UUID = UUID()
+    let id: UUID
     let lookId: UUID
     var type: GarmentType?
     var name: String
     var fitNote: FitNote?
     var sortOrder: Int?
-    let createdAt: Date = Date()
+    let createdAt: Date
     var updatedAt: Date?
     var fabric: [Fabric] = []
+
+    init(
+        id: UUID = UUID(),
+        lookId: UUID,
+        type: GarmentType? = nil,
+        name: String,
+        fitNote: FitNote? = nil,
+        sortOrder: Int? = nil,
+        createdAt: Date = Date(),
+        updatedAt: Date? = nil,
+        fabric: [Fabric] = []
+    ) {
+        self.id = id
+        self.lookId = lookId
+        self.type = type
+        self.name = name
+        self.fitNote = fitNote
+        self.sortOrder = sortOrder
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.fabric = fabric
+    }
 
     enum GarmentType: String, Codable, CaseIterable, Sendable {
         case top
