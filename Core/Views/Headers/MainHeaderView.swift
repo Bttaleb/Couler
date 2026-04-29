@@ -17,7 +17,8 @@ struct MainHeaderView: View {
         ZStack {
             Color.white
                 .edgesIgnoringSafeArea(.top)
-                .frame(width: 1380, height: 60)
+                .frame(height: 80)
+                .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 3)
             
             HStack (alignment: .center, spacing: 20) {
                 NavigationStack {

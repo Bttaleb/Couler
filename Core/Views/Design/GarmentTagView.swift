@@ -8,32 +8,32 @@ import SwiftUI
 
 struct GarmentTagView: View {
     var body: some View {
-        ZStack{
+        ZStack {
             Rectangle()
                 .foregroundStyle(.white)
                 .clipShape(.rect(cornerRadius: 20))
-                .frame(width:300,height: 400)
+                .frame(width: 360, height: 370)
             
             Text("Looks Details")
                 .bold()
-                .font(.largeTitle)
+                .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
                 .padding(.bottom,300)
-                .padding(.trailing,50)
+                .padding(.trailing,40)
+            
             Text("""
-            Document the process 
-            using the tools below
+            Document the process using the 
+            tools below
             """)
             .font(.system(size:15))
-               .padding(.trailing,50)
-                .foregroundStyle(.coulerGray)
-                .padding(.bottom,200)
-                .multilineTextAlignment(.center)
+            .padding(.trailing,50)
+            .foregroundStyle(.coulerGray)
+            .padding(.bottom,200)
+            .multilineTextAlignment(.leading)
             
            GarmentTagModel()
-                .frame(width:320,height:250)
+                .frame(width: 320,height: 250)
                 .padding(.top,100)
         }
-        
     }
 }
 #Preview {
