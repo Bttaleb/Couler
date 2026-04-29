@@ -18,22 +18,54 @@ struct DesignView: View {
     } // init ending brace
     
     var body: some View {
-        ZStack {
-            Color("coulerCream")
-                .ignoresSafeArea()
-            VStack {
-                MainHeaderView(seasonName: "", currentStep: $currentStep)
-                HStack (spacing: 50) {
-                    LooksListView(viewModel: looksViewModel, selectedLookId: $selectedLookID)
-                    DrawingCanvasView()
-                        .padding(.top, 115)
-                    DesignNotesCardView(viewModel: looksViewModel, lookId: UUID())
-                        .frame(height: 400)
-                } // hstack ending brace
-            } // vstack ending brace
-        } // zstack ending brace
+        NavigationStack {
+                ZStack {
+                    Color("coulerCream").ignoresSafeArea()
+                    
+                    VStack(spacing: 0) {
+                        MainHeaderView(seasonName: "FW26 Collection", currentStep: $currentStep)
+                            .frame(height: 80)
+                        
+                        HStack(alignment: .top, spacing: 20) {
+                            
+                            LooksListView(viewModel: looksViewModel, selectedLookId: $selectedLookID)
+                            
+                            VStack {
+                                
+                                Spacer()
+                                                                
+                                DrawingCanvasView()
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                    .shadow(color: .black.opacity(0.05), radius: 10)
+                                
+                                Spacer()
+                            } // vstack ending brace
+                            
+                            VStack(spacing: 20) {
+                                
+                                Spacer()
+                                
+                                GarmentTagView()
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                
+                                DesignNotesCardView(viewModel: looksViewModel, lookId: selectedLookID ?? UUID())
+                                    .frame(maxWidth: .infinity)
+                                    .background(Color.white)
+                                    .cornerRadius(12)
+                                
+                                Spacer()
+                                
+                            } // vstack ending brace
+                        } // hstack ending brace
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 20)
+                    } // vstack ending brace
+                } // zstack ending brace
+        } // navstack ending brace
     } // var body ending brace
-} // struct ending brace
+} // sttruct ending brace
 
 #Preview {
     @Previewable @State var currentStep = 0

@@ -9,7 +9,7 @@ import SwiftUI
 import PhotosUI
 
 struct MoodboardItem: View {
-    @Binding var item: UserPhotos
+    @Binding var item: MoodboardPhotos
     let onDelete: () -> Void
     
     var body: some View {
@@ -47,16 +47,16 @@ struct MoodboardItem: View {
                     x: max(minX, min(snappedX, maxX)),
                     y: max(minY, min(snappedY, maxY))
                 ) // item position ending brace
-            }
+            } // onchanged ending brace
             .simultaneously(with: RotationGesture().onChanged { item.rotation = $0 })
             .simultaneously(with: MagnificationGesture().onChanged { item.scale = $0 })
     } // moodboard item struct ending brace
-} // moodboard item ending brace
+} // struct ending brace
 
 struct MoodboardView: View {
     @Binding var currentStep: Int
     @State private var isShowingDesignView = false
-    @State private var items: [UserPhotos] = []
+    @State private var items: [MoodboardPhotos] = []
     @State private var selectedPickerItems: [PhotosPickerItem] = []
         
     var body: some View {
@@ -111,7 +111,7 @@ struct MoodboardView: View {
                                 if let data = try? await item.loadTransferable(type: Data.self),
                                    let uiImage = UIImage(data: data) {
                                     
-                                    let newPhoto = UserPhotos (
+                                    let newPhoto = MoodboardPhotos (
                                         image: Image(uiImage: uiImage),
                                         position: CGPoint(x: CGFloat.random(in: 100...300),y: CGFloat.random(in: 100...500))
                                     ) // new photo ending brace
