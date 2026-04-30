@@ -4,9 +4,9 @@ struct CollectionListView: View {
     @Binding var currentStep: Int
     @State private var shouldPresentSheet = false
     @State private var navigateToStory = false
-    
+
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    
+
     var starredText = "Your most important\ncollections, always within reach"
     var collectionsText = "All your collections in one place.\nTap \"+\" to begin a new collection"
 
@@ -21,25 +21,26 @@ struct CollectionListView: View {
 
                     ScrollView {
                         VStack(spacing: 50) {
-                            
+
                             // STARRED SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Starred")
-                                        .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
+                                        .font(
+                                            .system(size: 30, weight: .bold, design: .default)
+                                                .width(.expanded))
                                     Image(systemName: "star.fill")
                                         .foregroundColor(.yellow)
                                         .font(.system(size: 28))
                                     Spacer()
                                 }
-                                
-                               
+
                                 VStack(spacing: 15) {
                                     Image("emptyFish")
                                         .resizable()
                                         .scaledToFit()
                                         .frame(maxHeight: 70)
-                                    
+
                                     Text(starredText)
                                         .multilineTextAlignment(.center)
                                         .foregroundStyle(.gray)
@@ -50,15 +51,17 @@ struct CollectionListView: View {
                             .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
 
                             Spacer(minLength: 125)
-                            
+
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Collections")
-                                        .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
-                                    
-                                    Spacer() // Pushes button to right
-                                    
+                                        .font(
+                                            .system(size: 30, weight: .bold, design: .default)
+                                                .width(.expanded))
+
+                                    Spacer()  // Pushes button to right
+
                                     Button {
                                         withAnimation(.spring()) {
                                             shouldPresentSheet = true
@@ -69,13 +72,13 @@ struct CollectionListView: View {
                                             .tint(.black)
                                     }
                                 }
-                                
+
                                 VStack(spacing: 15) {
                                     Image("emptyFish")
                                         .resizable()
                                         .scaledToFit()
                                         .frame(maxHeight: 70)
-                                    
+
                                     Text(collectionsText)
                                         .multilineTextAlignment(.center)
                                         .foregroundStyle(.gray)
@@ -95,7 +98,7 @@ struct CollectionListView: View {
                     Color.black.opacity(0.3)
                         .ignoresSafeArea()
                         .onTapGesture { shouldPresentSheet = false }
-                    NewCollectionView (
+                    NewCollectionView(
                         isPresented: $shouldPresentSheet,
                         onBegin: {
                             shouldPresentSheet = false
