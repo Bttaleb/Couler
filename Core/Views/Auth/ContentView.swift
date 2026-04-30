@@ -10,8 +10,17 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AuthManager.self) private var authManager  // Setup authManager for user environment
     @State private var showLogin = false
+    @State private var currentStep = 0
 
     var body: some View {
+        GeometryReader { geo in
+            content
+                .environment(\.screenSize, geo.size)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         Group {
             switch authManager.authState {
             case .notDetermined:
@@ -21,7 +30,9 @@ struct ContentView: View {
                     if showLogin {
                         LoginView(
                             onBackToHome: {
-                                withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showLogin = false }
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
+                                    showLogin = false
+                                }
                             }
                         )
                         // Slide only
@@ -33,7 +44,9 @@ struct ContentView: View {
                         )
                     } else {
                         CoulerHomeView {
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showLogin = true }
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
+                                showLogin = true
+                            }
                         }
                         .transition(
                             .asymmetric(
@@ -45,7 +58,7 @@ struct ContentView: View {
                 }
             case .authenticated:
                 TabView {
-                    CollectionLibView()
+                    CollectionListView(currentStep: $currentStep)
                         .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
                     FabricsLibView()
                         .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }

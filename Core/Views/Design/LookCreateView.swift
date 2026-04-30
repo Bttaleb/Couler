@@ -7,6 +7,7 @@ import SwiftUI
 
 struct LookCreateView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AuthManager.self) private var authManager
 
     let viewModel: LooksViewModel
 
@@ -64,21 +65,23 @@ struct LookCreateView: View {
             .disabled(!canSave)
         }
     }
+    
+    private func save() {
+           guard let uid = authManager.currentUserId else {
+               print("DEBUG: save() bailed — authManager.currentUserId is nil")
+               return
+           }
+           isSaving = true
+           Task {
+               await viewModel.createLook(
+                   name: name,
+                   designerNotes: designerNotes.isEmpty ? nil : designerNotes,
+               )
+               isSaving = false
+               dismiss()
+           }
+       }
 
-    private var buttonRow: some View {
-        HStack(spacing: 16) {
-            Button {
-                dismiss()
-            } label: {
-                Text("Cancel")
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .foregroundStyle(Color.black)
-                    .background(Color.coulerCream)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-        }
-    }
     private func field(label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).foregroundStyle(.coulerGray)
@@ -87,4 +90,9 @@ struct LookCreateView: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(Color.coulerCream))
         }
     }
+}
+
+#Preview {
+    LookCreateView(viewModel: LooksViewModel(collectionId: UUID()))
+        .environment(AuthManager(service: SupabaseAuthService()))
 }

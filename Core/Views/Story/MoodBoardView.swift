@@ -55,20 +55,18 @@ struct MoodboardItem: View {
 
 struct MoodboardView: View {
     @Binding var currentStep: Int
+    @Environment(\.screenSize) private var screenSize
     @State private var isShowingDesignView = false
     @State private var items: [UserPhotos] = []
     @State private var selectedPickerItems: [PhotosPickerItem] = []
         
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color("coulerCream")
-                    .ignoresSafeArea()
+        ZStack {
+            Color("coulerCream")
+                .ignoresSafeArea()
                 
                 VStack {
                     // The Moodboard Canvas
-                    Spacer()
-                    
                     HStack {
                         VStack (alignment: .leading) {
                             Text("Tell Your Story")
@@ -100,10 +98,11 @@ struct MoodboardView: View {
                                 } // moodboard item ending brace
                             } // for each ending brace
                         } // zstack ending brace
-                        .frame(width: 830, height: 700)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipped()
                         NarrativeView()
                     } // hstack ending brace
+                    .padding(.horizontal, 40)
                     
                     .onChange(of: selectedPickerItems) { oldValue, newItems in
                         Task {
@@ -126,10 +125,9 @@ struct MoodboardView: View {
                         selectedPickerItems = []
                         
                     } // on changed ending brace
-                    
-                    Spacer()
-                    
+
                     HStack {
+                        Spacer()
                         Button {
                             withAnimation {
                                 currentStep = 1
@@ -148,15 +146,14 @@ struct MoodboardView: View {
                             .background(Color.black)
                             .clipShape(RoundedRectangle(cornerRadius: 50))
                         } // label ending brace
-                        .padding(.leading, 980)
                         .padding(.bottom, 15)
                         .navigationDestination(isPresented: $isShowingDesignView) {
                             DesignView(collectionId: UUID(), currentStep: $currentStep)
                         } // nav destination ending brace
                     } // hstack ending brace
+                    .padding(.horizontal, 40)
                 } // vstack ending brace
-            } // zstack ending brace
-        } // navstack ending brace
+        } // zstack ending brace
     } // var body ending brace
 } // struct ending brace
 

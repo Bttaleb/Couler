@@ -9,18 +9,18 @@ import SwiftUI
 
 struct MainHeaderView: View {
     @AppStorage("season name") public var seasonName: String = ""
+    @Environment(\.screenSize) private var screenSize
     let steps = ["Story", "Design", "Fabrics", "Fitting", "Approval"]
     let textLimit = 30
     @Binding var currentStep: Int
-    
+
     var body: some View {
         ZStack {
             Color.white
                 .edgesIgnoringSafeArea(.top)
-                .frame(width: 1380, height: 60)
+                .frame(width: screenSize.width, height: 60)
             
             HStack (alignment: .center, spacing: 20) {
-                NavigationStack {
                     HStack (alignment: .center) {
                         // LOGO
                         VStack (alignment: .leading, spacing: -4) {
@@ -72,8 +72,6 @@ struct MainHeaderView: View {
                     } // hstack ending brace
                     .padding(.horizontal, 20)
                     .background(Color.white.edgesIgnoringSafeArea(.top))
-                } // navstack ending brace
-                .navigationBarBackButtonHidden()
             } // hstack ending brace
         } // zstack ending brace
     } // var body ending brace

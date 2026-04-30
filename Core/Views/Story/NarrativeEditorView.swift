@@ -15,7 +15,7 @@ struct NarrativeView: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 20)
                 .fill(Color.white)
-                .frame(width: 450, height: 699)
+                .frame(maxWidth: 450, maxHeight: .infinity)
                 .shadow(color: .black.opacity(0.3), radius: 4, x: 0, y: 4)
             
             if narrative.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -30,7 +30,7 @@ struct NarrativeView: View {
                 .scrollContentBackground(.hidden)
                 .focused($isFocused)
                 .padding(20)
-                .frame(width: 450, height: 699)
+                .frame(maxWidth: 450, maxHeight: .infinity)
                 .font(.system(size: 16))
         } // zstack ending brace
         

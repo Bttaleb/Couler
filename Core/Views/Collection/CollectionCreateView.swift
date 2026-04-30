@@ -6,6 +6,7 @@ struct CollectionCreateView: View {
     @Environment(\.dismiss) private var dismiss
 
     let viewModel: CollectionsViewModel
+    var onSaved: (() -> Void)? = nil
 
     @State private var name = ""
     @State private var season = ""
@@ -111,6 +112,7 @@ struct CollectionCreateView: View {
                 userId: uid
             )
             isSaving = false
+            onSaved?()
             dismiss()
         }
     }

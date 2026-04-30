@@ -11,16 +11,14 @@ struct StoryView: View {
     @State private var currentStep: Int = 0
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.coulerCream
-                    .ignoresSafeArea()
-                VStack {
-                    MainHeaderView(seasonName: "", currentStep: $currentStep)
-                    MoodboardView(currentStep: $currentStep)
-                } // vstack ending brace
-            } // zstack ending brace
-        } // nav stack ending brace
+        ZStack {
+            Color.coulerCream
+                .ignoresSafeArea()
+            VStack {
+                MainHeaderView(seasonName: "", currentStep: $currentStep)
+                MoodboardView(currentStep: $currentStep)
+            } // vstack ending brace
+        } // zstack ending brace
     } // var body ending brace
 } // main struct ending brace
    
