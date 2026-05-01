@@ -6,8 +6,8 @@ import Foundation
 import SwiftUI
 
 struct LookCreateView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(AuthManager.self) private var authManager
+    @Environment(\.dismiss) private var dismiss
 
     let viewModel: LooksViewModel
 

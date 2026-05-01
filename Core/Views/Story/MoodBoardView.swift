@@ -9,7 +9,7 @@ import PhotosUI
 import SwiftUI
 
 struct MoodboardItem: View {
-    @Binding var item: UserPhotos
+    @Binding var item: MoodboardPhotos
     let onDelete: () -> Void
 
     var body: some View {
@@ -46,17 +46,17 @@ struct MoodboardItem: View {
                 item.position = CGPoint(
                     x: max(minX, min(snappedX, maxX)),
                     y: max(minY, min(snappedY, maxY))
-                )  // item position ending brace
+                )
             }
             .simultaneously(with: RotationGesture().onChanged { item.rotation = $0 })
             .simultaneously(with: MagnificationGesture().onChanged { item.scale = $0 })
-    }  // moodboard item struct ending brace
-}  // moodboard item ending brace
+    }
+}
 
 struct MoodboardView: View {
     @Environment(\.screenSize) private var screenSize
     @Binding var path: [CollectionStep]
-    @State private var items: [UserPhotos] = []
+    @State private var items: [MoodboardPhotos] = []
     @State private var selectedPickerItems: [PhotosPickerItem] = []
 
     var body: some View {
@@ -81,12 +81,11 @@ struct MoodboardView: View {
                     PhotosPicker(selection: $selectedPickerItems, matching: .images) {
                         Image(systemName: "plus.circle.fill").font(.system(size: 30))
                             .tint(Color.black)
-                    }  // photo picker ending brace
-                }  // hstack ending brace
+                    }
+                }
                 .padding(.horizontal, 40)
 
                 HStack(spacing: 35) {
-
                     ZStack {
                         RoundedRectangle(cornerRadius: 20)
                             .fill(Color.white)
@@ -94,39 +93,34 @@ struct MoodboardView: View {
                         ForEach($items) { $item in
                             MoodboardItem(item: $item) {
                                 items.removeAll { $0.id == item.id }
-                            }  // moodboard item ending brace
-                        }  // for each ending brace
-                    }  // zstack ending brace
+                            }
+                        }
+                    }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
                     NarrativeView()
-                }  // hstack ending brace
+                }
                 .padding(.horizontal, 40)
-
-                .onChange(of: selectedPickerItems) { oldValue, newItems in
+                .onChange(of: selectedPickerItems) { _, newItems in
                     Task {
                         for item in newItems {
                             if let data = try? await item.loadTransferable(type: Data.self),
                                 let uiImage = UIImage(data: data)
                             {
-
-                                let newPhoto = UserPhotos(
+                                let newPhoto = MoodboardPhotos(
                                     image: Image(uiImage: uiImage),
                                     position: CGPoint(
                                         x: CGFloat.random(in: 100...300),
                                         y: CGFloat.random(in: 100...500))
-                                )  // new photo ending brace
-
+                                )
                                 await MainActor.run {
                                     items.append(newPhoto)
-                                }  // await ending brace
-                            }  // ui image ending brace
-                        }  // for item ending brace
-                    }  // task ending brace
-
+                                }
+                            }
+                        }
+                    }
                     selectedPickerItems = []
-
-                }  // on changed ending brace
+                }
 
                 HStack {
                     Spacer()

@@ -116,6 +116,7 @@ struct CollectionListView: View {
                                                         approvals: []
                                                     )
                                                     await MainActor.run {
+                                                        selectedCollection = id
                                                         path = Array(
                                                             CollectionStep.allCases.prefix(
                                                                 step.rawValue + 1))

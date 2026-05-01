@@ -19,7 +19,8 @@ struct MainHeaderView: View {
         ZStack {
             Color.white
                 .edgesIgnoringSafeArea(.top)
-                .frame(width: screenSize.width, height: 60)
+                .frame(width: screenSize.width, height: 80)
+                .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 3)
 
             HStack(alignment: .center, spacing: 20) {
                 HStack(alignment: .center) {
@@ -28,7 +29,7 @@ struct MainHeaderView: View {
                         Text("COU")
                         Text("LER")
                             .tracking(4)
-                    }  // vstack ending brace
+                    }
                     .font(.system(size: 24, weight: .bold, design: .default).width(.expanded))
                     .frame(width: 85, alignment: .leading)
 
@@ -38,9 +39,9 @@ struct MainHeaderView: View {
                             if index == 0 {
                                 Spacer()
                                     .frame(width: 70)
-                            }  // if statement ending brace
-                        }  // for each ending brace
-                    }  // hstack ending brace
+                            }
+                        }
+                    }
                     .padding(.top, -25)
 
                     HStack(spacing: 0) {
@@ -49,20 +50,20 @@ struct MainHeaderView: View {
                                 title: steps[index],
                                 isCurrent: index == currentStep,
                                 isCompleted: index < currentStep
-                            )  // step indicator view ending parenthesis
+                            )
                             .zIndex(1)
                             .onTapGesture {
                                 withAnimation(.spring()) {
                                     path = Array(CollectionStep.allCases.prefix(index + 1))
-                                }  // with animation ending brace
-                            }  // on tap gesture ending brace
+                                }
+                            }
 
                             if index < steps.count - 1 {
                                 ConnectorLine(isCompleted: index < currentStep)
                                     .zIndex(0)
-                            }  // if statement ending brace
-                        }  // for each ending brace
-                    }  // hstack ending brace
+                            }
+                        }
+                    }
                     .frame(maxWidth: .infinity)
 
                     Text(seasonName)
@@ -70,12 +71,12 @@ struct MainHeaderView: View {
                         .tracking(1)
                         .frame(width: 160, alignment: .trailing)
                         .foregroundStyle(.gray)
-                }  // hstack ending brace
+                }
                 .padding(.horizontal, 20)
                 .background(Color.white.edgesIgnoringSafeArea(.top))
-            }  // hstack ending brace
-        }  // zstack ending brace
-    }  // var body ending brace
+            }
+        }
+    }
 
     struct StepIndicatorView: View {
         let title: String

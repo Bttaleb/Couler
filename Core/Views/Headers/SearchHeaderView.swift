@@ -32,7 +32,7 @@ struct SearchHeaderView: View {
                     
                     HStack {
                         Image(systemName: "magnifyingglass")
-                        Text("NOT FUNCTIONING")
+                        Text("FEATURE COMING SOON")
                     }
                     .font(.system(size: 14))
                     .foregroundColor(.black)

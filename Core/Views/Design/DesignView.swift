@@ -19,21 +19,43 @@ struct DesignView: View {
 
     var body: some View {
         ZStack {
-            Color("coulerCream")
-                .ignoresSafeArea()
-            VStack {
-                MainHeaderView(seasonName: "", path: $path)
-                HStack(spacing: 50) {
+            Color("coulerCream").ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                MainHeaderView(seasonName: "FW26 Collection", path: $path)
+                    .frame(height: 80)
+
+                HStack(alignment: .top, spacing: 20) {
+
                     LooksListView(viewModel: looksViewModel, selectedLookId: $selectedLookID)
-                    DrawingCanvasView()
-                        .padding(.top, 115)
-                    DesignNotesCardView(viewModel: looksViewModel, lookId: UUID())
-                        .frame(height: 400)
-                }  // hstack ending brace
-            }  // vstack ending brace
-        }  // zstack ending brace
-    }  // var body ending brace
-}  // struct ending brace
+
+                    VStack {
+                        Spacer()
+                        DrawingCanvasView()
+                            .background(Color.white)
+                            .cornerRadius(12)
+                            .shadow(color: .black.opacity(0.05), radius: 10)
+                        Spacer()
+                    }
+
+                    VStack(spacing: 20) {
+                        Spacer()
+                        GarmentTagView()
+                            .background(Color.white)
+                            .cornerRadius(12)
+                        DesignNotesCardView(viewModel: looksViewModel, lookId: selectedLookID ?? UUID())
+                            .frame(maxWidth: .infinity)
+                            .background(Color.white)
+                            .cornerRadius(12)
+                        Spacer()
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+            }
+        }
+    }
+}
 
 #Preview {
     @Previewable @State var path: [CollectionStep] = [.story, .design]

@@ -58,4 +58,5 @@ struct FabricsLibView: View {
 
 #Preview {
     FabricsLibView()
+        .environment(AuthManager(service: SupabaseAuthService()))
 }
