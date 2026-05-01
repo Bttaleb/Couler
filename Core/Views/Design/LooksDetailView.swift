@@ -1,5 +1,5 @@
 //  LooksDetailView.swift
-//  Atelier
+//  Couler
 //
 // View/Work on existing Look
 // User taps an existing Look card

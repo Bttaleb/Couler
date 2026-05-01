@@ -1,6 +1,6 @@
 //
 //  Fabric.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/1/26.
 //  Rewritten 4/8/26 — Codable struct for Supabase Postgres

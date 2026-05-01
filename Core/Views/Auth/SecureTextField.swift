@@ -1,6 +1,6 @@
 //
 //  SecureTextField.swift
-//  Atelier
+//  Couler
 //
 //  UIKit-backed secure text input. Bypasses SwiftUI's SecureField,
 //  which has a long-standing bug: when used as the first SecureField

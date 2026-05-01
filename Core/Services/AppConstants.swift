@@ -1,6 +1,6 @@
 //
 //  SupabaseClient.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/1/26.
 //  Updated 4/8/26 — added date decoding strategy

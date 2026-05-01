@@ -1,6 +1,6 @@
 //
 //  LooksViewModel.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/9/26.
 //

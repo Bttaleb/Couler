@@ -1,6 +1,6 @@
 //
 //  DrawingCanvaView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Emily Her on 4/24/26.
 //

@@ -5,6 +5,7 @@ struct CollectionListView: View {
     @State private var shouldPresentSheet = false
     @State private var viewModel = CollectionsViewModel()
     @State private var path: [CollectionStep] = []
+    @State private var selectedCollection: UUID?
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
@@ -98,8 +99,28 @@ struct CollectionListView: View {
                                         spacing: 20
                                     ) {
                                         ForEach(viewModel.collections, id: \.id) { collection in
-                                            NavigationLink {
-                                                CollectionDetailView(collection: collection)
+                                            Button {
+                                                Task {
+                                                    let id = collection.id
+                                                    async let looks =
+                                                        (try? DatabaseService.shared.fetchLooks(
+                                                            forCollection: id)) ?? []
+                                                    async let signOffs =
+                                                        (try? DatabaseService.shared.fetchSignOffs(
+                                                            forCollection: id)) ?? []
+
+                                                    let step = await collection.furthestStep(
+                                                        looks: looks,
+                                                        fabrics: [],
+                                                        fittings: [],
+                                                        approvals: []
+                                                    )
+                                                    await MainActor.run {
+                                                        path = Array(
+                                                            CollectionStep.allCases.prefix(
+                                                                step.rawValue + 1))
+                                                    }
+                                                }
                                             } label: {
                                                 CollectionCardView(collection: collection)
                                             }
@@ -120,12 +141,16 @@ struct CollectionListView: View {
             }
             .sheet(isPresented: $shouldPresentSheet) {
                 CollectionCreateView(viewModel: viewModel) {
-                    path = .story
+                    path = [.story]
                 }
             }
             .navigationDestination(for: CollectionStep.self) { step in
                 switch step {
                 case .story: StoryView(path: $path)
+                case .design: DesignView(collectionId: selectedCollection ?? UUID(), path: $path)
+                case .fabric: Text("Fabric Creation")
+                case .fitting: Text("Fitting")
+                case .approval: Text("Approval")
                 }
             }
         }
@@ -133,7 +158,6 @@ struct CollectionListView: View {
 }
 
 #Preview {
-    @Previewable @State var currentStep = 0
-    CollectionListView(currentStep: $currentStep)
+    CollectionListView()
         .environment(AuthManager(service: SupabaseAuthService()))
 }

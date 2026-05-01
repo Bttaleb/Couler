@@ -1,6 +1,6 @@
 //
 //  AuthBranding.swift
-//  Atelier
+//  Couler
 //
 //  Shared “COU / LER” wordmark and colors for the welcome + sign-in flow.
 //

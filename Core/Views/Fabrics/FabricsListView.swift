@@ -1,6 +1,6 @@
 //
 //  FabricsListView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Abdallah Hussein on 4/23/26.
 //

@@ -1,6 +1,6 @@
 //
 //  FabricDetailView.swift
-//  Atelier
+//  Couler
 //
 //  Read-only view of an existing fabric.
 //

@@ -1,6 +1,6 @@
 //
 //  FabricLooksViewModel.swift
-//  Atelier
+//  Couler
 //
 //  Powers the left rail on the Fabrics screen:
 //  a read-only list of looks, each enriched with a sketch thumbnail,

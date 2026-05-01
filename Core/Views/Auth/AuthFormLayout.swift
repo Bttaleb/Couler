@@ -1,6 +1,6 @@
 //
 //  AuthFormLayout.swift
-//  Atelier
+//  Couler
 //
 //  HiFi card, fields, and pill buttons shared by Login and Register.
 //

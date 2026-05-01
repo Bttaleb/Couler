@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/1/26.
 //
@@ -10,7 +10,6 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AuthManager.self) private var authManager  // Setup authManager for user environment
     @State private var showLogin = false
-    @State private var currentStep = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -58,7 +57,7 @@ struct ContentView: View {
                 }
             case .authenticated:
                 TabView {
-                    CollectionListView(currentStep: $currentStep)
+                    CollectionListView()
                         .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
                     FabricsLibView()
                         .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }

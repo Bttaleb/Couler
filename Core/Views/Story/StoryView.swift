@@ -1,6 +1,6 @@
 //
 //  StoryView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/1/26.
 //
@@ -8,21 +8,21 @@
 import SwiftUI
 
 struct StoryView: View {
-    @State private var currentStep: Int = 0
+    @Binding var path: [CollectionStep]
 
     var body: some View {
         ZStack {
             Color.coulerCream
                 .ignoresSafeArea()
             VStack {
-                MainHeaderView(seasonName: "", currentStep: $currentStep)
-                MoodboardView(currentStep: $currentStep)
-            } // vstack ending brace
-        } // zstack ending brace
-    } // var body ending brace
-} // main struct ending brace
-   
+                MainHeaderView(seasonName: "", path: $path)
+                MoodboardView(path: $path)
+            }
+        }
+    }
+}
+
 #Preview {
-    @Previewable @State var currentStep = 0
-    StoryView()
+    @Previewable @State var path: [CollectionStep] = [.story]
+    StoryView(path: $path)
 }

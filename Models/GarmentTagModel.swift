@@ -1,6 +1,6 @@
 //
 //  GarmentTagModel.swift
-//  Atelier
+//  Couler
 //
 //  Created by Emily Her on 4/28/26.
 //

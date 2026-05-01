@@ -1,6 +1,6 @@
 //
 //  AuthManager.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/8/26.
 //

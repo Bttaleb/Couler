@@ -1,6 +1,6 @@
 //
 //  CoulerHomeView.swift
-//  Atelier
+//  Couler
 //
 //  Unauthenticated “home” — tap the wordmark to open sign in (see ContentView).
 //

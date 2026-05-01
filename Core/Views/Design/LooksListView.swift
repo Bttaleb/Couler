@@ -1,6 +1,6 @@
 //
 //  LooksListView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/1/26.
 //  Left rail of the Design screen the Designs stage.

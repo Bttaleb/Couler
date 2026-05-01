@@ -1,6 +1,6 @@
 //
 //  PhotosModel.swift
-//  Atelier
+//  Couler
 //
 //  Created by Nyla Wilson on 4/24/26.
 //

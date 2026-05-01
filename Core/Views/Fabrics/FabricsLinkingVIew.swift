@@ -1,6 +1,6 @@
 //
 //  FabricsLinkingVIew.swift
-//  Atelier
+//  Couler
 //  Holds the state for both view models and modal-opening flag -> fabrics library enlarged
 //  Created by Bassel Taleb on 4/1/26.
 //

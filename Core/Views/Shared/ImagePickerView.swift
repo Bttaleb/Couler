@@ -1,6 +1,6 @@
 //
 //  ImagePickerView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Bassel Taleb on 4/1/26.
 //

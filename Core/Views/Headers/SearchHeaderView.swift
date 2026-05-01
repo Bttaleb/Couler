@@ -1,6 +1,6 @@
 //
 //  SearchHeaderView.swift
-//  Atelier
+//  Couler
 //
 //  Created by Nyla Wilson on 4/20/26.
 //
