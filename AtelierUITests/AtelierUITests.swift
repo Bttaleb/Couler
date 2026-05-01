@@ -1,13 +1,13 @@
 //
-//  CoulerUITests.swift
-//  CoulerUITests
+//  AtelierUITests.swift
+//  AtelierUITests
 //
 //  Created by Bassel Taleb on 4/1/26.
 //
 
 import XCTest
 
-final class CoulerUITests: XCTestCase {
+final class AtelierUITests: XCTestCase {
 
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
