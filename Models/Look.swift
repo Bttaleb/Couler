@@ -9,15 +9,37 @@
 import Foundation
 
 struct Look: Codable, Identifiable, Hashable, Sendable {
-    let id: UUID = UUID()
+    let id: UUID
     let collectionId: UUID
     var name: String
     var sortOrder: Int?
     var stage: Stage = .sketch
     var designerNotes: String?
-    let createdAt: Date = Date()
+    let createdAt: Date
     var updatedAt: Date?
     var garment: [Garment] = []
+
+    init(
+        id: UUID = UUID(),
+        collectionId: UUID,
+        name: String,
+        sortOrder: Int? = nil,
+        stage: Stage = .sketch,
+        designerNotes: String? = nil,
+        createdAt: Date = Date(),
+        updatedAt: Date? = nil,
+        garment: [Garment] = []
+    ) {
+        self.id = id
+        self.collectionId = collectionId
+        self.name = name
+        self.sortOrder = sortOrder
+        self.stage = stage
+        self.designerNotes = designerNotes
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.garment = garment
+    }
 
     enum Stage: String, Codable, CaseIterable, Sendable {
         case sketch

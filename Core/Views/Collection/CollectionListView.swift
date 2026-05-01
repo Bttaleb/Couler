@@ -1,93 +1,104 @@
 import SwiftUI
 
 struct CollectionListView: View {
+    @Binding var currentStep: Int
     @State private var shouldPresentSheet = false
     @State private var navigateToStory = false
-    var starredText = """
-        Your most important
-        collections, always within reach
-        """
-    var collectionsText = """
-        All you collections in one place.
-        Tap "+" to begin a new collection
-        """
+
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+
+    var starredText = "Your most important\ncollections, always within reach"
+    var collectionsText = "All your collections in one place.\nTap \"+\" to begin a new collection"
 
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.coulerCream
+                Color("coulerCream")
                     .ignoresSafeArea()
 
-                VStack {
+                VStack(spacing: 60) {
                     SearchHeaderView()
 
-                    VStack {
-                        HStack {
-                            Text("Starred")
-                                .font(
-                                    .system(size: 30, weight: .bold, design: .default).width(
-                                        .expanded))
+                    ScrollView {
+                        VStack(spacing: 50) {
 
-                            Image(systemName: "star.fill")
-                                .foregroundColor(.yellow)
-                                .font(.system(size: 40))
+                            // STARRED SECTION
+                            VStack(alignment: .leading, spacing: 25) {
+                                HStack {
+                                    Text("Starred")
+                                        .font(
+                                            .system(size: 30, weight: .bold, design: .default)
+                                                .width(.expanded))
+                                    Image(systemName: "star.fill")
+                                        .foregroundColor(.yellow)
+                                        .font(.system(size: 28))
+                                    Spacer()
+                                }
 
-                                .padding(.trailing, 990)
+                                VStack(spacing: 15) {
+                                    Image("emptyFish")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(maxHeight: 70)
 
-                            Spacer()
+                                    Text(starredText)
+                                        .multilineTextAlignment(.center)
+                                        .foregroundStyle(.gray)
+                                        .font(.system(size: 16))
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                            .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
 
-                        }  // hstack ending brace
-                        .padding(.leading, 80)
-                        .frame(height: 190)
-                    }  // vstack ending brace
+                            Spacer(minLength: 125)
 
-                    VStack {
-                        VStack(spacing: -50) {
-                            Image("coulerFish")
+                            // COLLECTION SECTION
+                            VStack(alignment: .leading, spacing: 25) {
+                                HStack {
+                                    Text("Collections")
+                                        .font(
+                                            .system(size: 30, weight: .bold, design: .default)
+                                                .width(.expanded))
 
-                            Text(starredText)
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(.gray)
-                                .frame(height: 200)
-                        }  // vstack ending brace
-                        HStack {
-                            Text("Collections")
-                                .font(
-                                    .system(size: 30, weight: .bold, design: .default).width(
-                                        .expanded)
-                                )
-                                .padding(.trailing, 1000)
-                                .frame(height: 250)
+                                    Spacer()  // Pushes button to right
 
-                            Button {
-                                withAnimation {
-                                    shouldPresentSheet = true
-                                }  // animation ending brace
-                            } label: {
-                                Image(systemName: "plus.circle")
-                                    .font(.system(size: 30))
-                                    .tint(.black)
-                            }  // add button ending brace
-                        }  // hstack ending brace
+                                    Button {
+                                        withAnimation(.spring()) {
+                                            shouldPresentSheet = true
+                                        }
+                                    } label: {
+                                        Image(systemName: "plus.circle")
+                                            .font(.system(size: 32))
+                                            .tint(.black)
+                                    }
+                                }
 
-                        Image("coulerFish")
+                                VStack(spacing: 15) {
+                                    Image("emptyFish")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(maxHeight: 70)
 
-                        Text(collectionsText)
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.gray)
-                            .frame(height: 100)
+                                    Text(collectionsText)
+                                        .multilineTextAlignment(.center)
+                                        .foregroundStyle(.gray)
+                                        .font(.system(size: 16))
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                            .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
+                        }
+                        .padding(.vertical, 40)
+                    }
+                }
+                .blur(radius: shouldPresentSheet ? 5 : 0)
 
-                        Spacer()
-
-                    }  // vstack ending brace
-                }  // vstack ending brace
-                .blur(radius: shouldPresentSheet ? 4 : 0)
-
+                // --- RESPONSIVE OVERLAY ---
                 if shouldPresentSheet {
                     Color.black.opacity(0.3)
                         .ignoresSafeArea()
-
-                    NewCollectionPopup(
+                        .onTapGesture { shouldPresentSheet = false }
+                    NewCollectionView(
                         isPresented: $shouldPresentSheet,
                         onBegin: {
                             shouldPresentSheet = false
@@ -97,23 +108,24 @@ struct CollectionListView: View {
                         designerName: "",
                         seasonName: ""
                     )
-                    .frame(width: 990, height: 600)
+                    .frame(maxWidth: 900)
+                    .frame(height: 550)
                     .background(Color.white)
-                    .cornerRadius(20)
-                    .shadow(radius: 20)
-                    .transition(.scale.combined(with: .opacity))
+                    .cornerRadius(24)
+                    .shadow(color: .black.opacity(0.2), radius: 20)
+                    .padding(.horizontal, 30)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
-                }  // if statement ending brace
-
-            }  // zstack ending brace
+                }
+            }
             .navigationDestination(isPresented: $navigateToStory) {
                 StoryView()
-            }  // nav destination ending brace
-            .animation(.default, value: shouldPresentSheet)
-        }  // navstack ending brace
-    }  // var body ending brace
-}  // struct ending brace
+            }
+        }
+    }
+}
 
 #Preview {
-    CollectionListView()
+    @Previewable @State var currentStep = 0
+    CollectionListView(currentStep: $currentStep)
 }
