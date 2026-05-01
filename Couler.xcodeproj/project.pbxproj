@@ -22,21 +22,21 @@
 			containerPortal = 5D880CB72F7D6FD90008E49B /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 5D880CBE2F7D6FD90008E49B;
-			remoteInfo = Atelier;
+			remoteInfo = Couler;
 		};
 		5D880CD72F7D6FDA0008E49B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5D880CB72F7D6FD90008E49B /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 5D880CBE2F7D6FD90008E49B;
-			remoteInfo = Atelier;
+			remoteInfo = Couler;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		5D880CBF2F7D6FD90008E49B /* Atelier.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Atelier.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		5D880CCC2F7D6FDA0008E49B /* AtelierTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AtelierTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		5D880CD62F7D6FDA0008E49B /* AtelierUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AtelierUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D880CBF2F7D6FD90008E49B /* Couler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Couler.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D880CCC2F7D6FDA0008E49B /* CoulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D880CD62F7D6FDA0008E49B /* CoulerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoulerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B23472E52F9B9C9F006DEEEC /* Media.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Media.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -46,19 +46,19 @@
 			path = Core;
 			sourceTree = "<group>";
 		};
-		5D880CC12F7D6FD90008E49B /* Atelier */ = {
+		5D880CC12F7D6FD90008E49B /* Couler */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Atelier;
+			path = Couler;
 			sourceTree = "<group>";
 		};
-		5D880CCF2F7D6FDA0008E49B /* AtelierTests */ = {
+		5D880CCF2F7D6FDA0008E49B /* CoulerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = AtelierTests;
+			path = CoulerTests;
 			sourceTree = "<group>";
 		};
-		5D880CD92F7D6FDA0008E49B /* AtelierUITests */ = {
+		5D880CD92F7D6FDA0008E49B /* CoulerUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = AtelierUITests;
+			path = CoulerUITests;
 			sourceTree = "<group>";
 		};
 		5D880CE92F7D708D0008E49B /* Models */ = {
@@ -111,9 +111,9 @@
 				5D79A2D42F86956C00FBC6D2 /* Core */,
 				5D880D422F7D740A0008E49B /* ViewModels */,
 				5D880CE92F7D708D0008E49B /* Models */,
-				5D880CC12F7D6FD90008E49B /* Atelier */,
-				5D880CCF2F7D6FDA0008E49B /* AtelierTests */,
-				5D880CD92F7D6FDA0008E49B /* AtelierUITests */,
+				5D880CC12F7D6FD90008E49B /* Couler */,
+				5D880CCF2F7D6FDA0008E49B /* CoulerTests */,
+				5D880CD92F7D6FDA0008E49B /* CoulerUITests */,
 				5D880D702F7DBEC70008E49B /* Frameworks */,
 				5D880CC02F7D6FD90008E49B /* Products */,
 			);
@@ -122,9 +122,9 @@
 		5D880CC02F7D6FD90008E49B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				5D880CBF2F7D6FD90008E49B /* Atelier.app */,
-				5D880CCC2F7D6FDA0008E49B /* AtelierTests.xctest */,
-				5D880CD62F7D6FDA0008E49B /* AtelierUITests.xctest */,
+				5D880CBF2F7D6FD90008E49B /* Couler.app */,
+				5D880CCC2F7D6FDA0008E49B /* CoulerTests.xctest */,
+				5D880CD62F7D6FDA0008E49B /* CoulerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -139,9 +139,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		5D880CBE2F7D6FD90008E49B /* Atelier */ = {
+		5D880CBE2F7D6FD90008E49B /* Couler */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5D880CE02F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "Atelier" */;
+			buildConfigurationList = 5D880CE02F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "Couler" */;
 			buildPhases = (
 				5D880CBB2F7D6FD90008E49B /* Sources */,
 				5D880CBC2F7D6FD90008E49B /* Frameworks */,
@@ -153,11 +153,11 @@
 			);
 			fileSystemSynchronizedGroups = (
 				5D79A2D42F86956C00FBC6D2 /* Core */,
-				5D880CC12F7D6FD90008E49B /* Atelier */,
+				5D880CC12F7D6FD90008E49B /* Couler */,
 				5D880CE92F7D708D0008E49B /* Models */,
 				5D880D422F7D740A0008E49B /* ViewModels */,
 			);
-			name = Atelier;
+			name = Couler;
 			packageProductDependencies = (
 				5D880D632F7D76940008E49B /* Auth */,
 				5D880D652F7D76940008E49B /* Functions */,
@@ -166,13 +166,13 @@
 				5D880D6B2F7D76940008E49B /* Storage */,
 				5D880D712F7DBEC70008E49B /* Supabase */,
 			);
-			productName = Atelier;
-			productReference = 5D880CBF2F7D6FD90008E49B /* Atelier.app */;
+			productName = Couler;
+			productReference = 5D880CBF2F7D6FD90008E49B /* Couler.app */;
 			productType = "com.apple.product-type.application";
 		};
-		5D880CCB2F7D6FDA0008E49B /* AtelierTests */ = {
+		5D880CCB2F7D6FDA0008E49B /* CoulerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5D880CE32F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "AtelierTests" */;
+			buildConfigurationList = 5D880CE32F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "CoulerTests" */;
 			buildPhases = (
 				5D880CC82F7D6FDA0008E49B /* Sources */,
 				5D880CC92F7D6FDA0008E49B /* Frameworks */,
@@ -184,18 +184,18 @@
 				5D880CCE2F7D6FDA0008E49B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				5D880CCF2F7D6FDA0008E49B /* AtelierTests */,
+				5D880CCF2F7D6FDA0008E49B /* CoulerTests */,
 			);
-			name = AtelierTests;
+			name = CoulerTests;
 			packageProductDependencies = (
 			);
-			productName = AtelierTests;
-			productReference = 5D880CCC2F7D6FDA0008E49B /* AtelierTests.xctest */;
+			productName = CoulerTests;
+			productReference = 5D880CCC2F7D6FDA0008E49B /* CoulerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		5D880CD52F7D6FDA0008E49B /* AtelierUITests */ = {
+		5D880CD52F7D6FDA0008E49B /* CoulerUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5D880CE62F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "AtelierUITests" */;
+			buildConfigurationList = 5D880CE62F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "CoulerUITests" */;
 			buildPhases = (
 				5D880CD22F7D6FDA0008E49B /* Sources */,
 				5D880CD32F7D6FDA0008E49B /* Frameworks */,
@@ -207,13 +207,13 @@
 				5D880CD82F7D6FDA0008E49B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				5D880CD92F7D6FDA0008E49B /* AtelierUITests */,
+				5D880CD92F7D6FDA0008E49B /* CoulerUITests */,
 			);
-			name = AtelierUITests;
+			name = CoulerUITests;
 			packageProductDependencies = (
 			);
-			productName = AtelierUITests;
-			productReference = 5D880CD62F7D6FDA0008E49B /* AtelierUITests.xctest */;
+			productName = CoulerUITests;
+			productReference = 5D880CD62F7D6FDA0008E49B /* CoulerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -239,7 +239,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 5D880CBA2F7D6FD90008E49B /* Build configuration list for PBXProject "Atelier" */;
+			buildConfigurationList = 5D880CBA2F7D6FD90008E49B /* Build configuration list for PBXProject "Couler" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -256,9 +256,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				5D880CBE2F7D6FD90008E49B /* Atelier */,
-				5D880CCB2F7D6FDA0008E49B /* AtelierTests */,
-				5D880CD52F7D6FDA0008E49B /* AtelierUITests */,
+				5D880CBE2F7D6FD90008E49B /* Couler */,
+				5D880CCB2F7D6FDA0008E49B /* CoulerTests */,
+				5D880CD52F7D6FDA0008E49B /* CoulerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -315,12 +315,12 @@
 /* Begin PBXTargetDependency section */
 		5D880CCE2F7D6FDA0008E49B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 5D880CBE2F7D6FD90008E49B /* Atelier */;
+			target = 5D880CBE2F7D6FD90008E49B /* Couler */;
 			targetProxy = 5D880CCD2F7D6FDA0008E49B /* PBXContainerItemProxy */;
 		};
 		5D880CD82F7D6FDA0008E49B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 5D880CBE2F7D6FD90008E49B /* Atelier */;
+			target = 5D880CBE2F7D6FD90008E49B /* Couler */;
 			targetProxy = 5D880CD72F7D6FDA0008E49B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -523,7 +523,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = bass.AtelierTests;
+				PRODUCT_BUNDLE_IDENTIFIER = bass.CoulerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -531,7 +531,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Atelier.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Atelier";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Couler.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Couler";
 			};
 			name = Debug;
 		};
@@ -545,7 +545,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = bass.AtelierTests;
+				PRODUCT_BUNDLE_IDENTIFIER = bass.CoulerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -553,7 +553,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Atelier.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Atelier";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Couler.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Couler";
 			};
 			name = Release;
 		};
@@ -565,7 +565,7 @@
 				DEVELOPMENT_TEAM = P9DZD6XZMR;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = bass.AtelierUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = bass.CoulerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -573,7 +573,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Atelier;
+				TEST_TARGET_NAME = Couler;
 			};
 			name = Debug;
 		};
@@ -585,7 +585,7 @@
 				DEVELOPMENT_TEAM = P9DZD6XZMR;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = bass.AtelierUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = bass.CoulerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -593,14 +593,14 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Atelier;
+				TEST_TARGET_NAME = Couler;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		5D880CBA2F7D6FD90008E49B /* Build configuration list for PBXProject "Atelier" */ = {
+		5D880CBA2F7D6FD90008E49B /* Build configuration list for PBXProject "Couler" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5D880CDE2F7D6FDA0008E49B /* Debug */,
@@ -609,7 +609,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5D880CE02F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "Atelier" */ = {
+		5D880CE02F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "Couler" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5D880CE12F7D6FDA0008E49B /* Debug */,
@@ -618,7 +618,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5D880CE32F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "AtelierTests" */ = {
+		5D880CE32F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "CoulerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5D880CE42F7D6FDA0008E49B /* Debug */,
@@ -627,7 +627,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5D880CE62F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "AtelierUITests" */ = {
+		5D880CE62F7D6FDA0008E49B /* Build configuration list for PBXNativeTarget "CoulerUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5D880CE72F7D6FDA0008E49B /* Debug */,

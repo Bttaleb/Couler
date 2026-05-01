@@ -1,13 +1,13 @@
 //
-//  AtelierUITestsLaunchTests.swift
-//  AtelierUITests
+//  CoulerUITestsLaunchTests.swift
+//  CoulerUITests
 //
 //  Created by Bassel Taleb on 4/1/26.
 //
 
 import XCTest
 
-final class AtelierUITestsLaunchTests: XCTestCase {
+final class CoulerUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

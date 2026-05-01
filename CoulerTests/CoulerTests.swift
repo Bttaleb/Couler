@@ -1,14 +1,14 @@
 //
-//  AtelierTests.swift
-//  AtelierTests
+//  CoulerTests.swift
+//  CoulerTests
 //
 //  Created by Bassel Taleb on 4/1/26.
 //
 
 import Testing
-@testable import Atelier
+@testable import Couler
 
-struct AtelierTests {
+struct CoulerTests {
 
     @Test func example() async throws {
         // Write your test here and use APIs like `#expect(...)` to check expected conditions.
