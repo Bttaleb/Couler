@@ -22,6 +22,8 @@ struct Media: Codable, Identifiable, Hashable, Sendable {
         case photo
         case sketch
         case moodboard
+        //added video for fitting room ab
+        case video
     }
 
     enum CodingKeys: String, CodingKey {

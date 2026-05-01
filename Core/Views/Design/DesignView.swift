@@ -10,6 +10,7 @@ import SwiftUI
 struct DesignView: View {
     @State private var selectedLookID: UUID?
     @State private var looksViewModel: LooksViewModel
+
     
     init(collectionId: UUID) {
         _looksViewModel = State(initialValue: LooksViewModel(collectionId: collectionId))
