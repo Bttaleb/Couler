@@ -45,7 +45,7 @@ struct ContentView: View {
                 }
             case .authenticated:
                 TabView {
-                    CollectionLibView()
+                    CollectionListView()
                         .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
                     FabricsLibView()
                         .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }

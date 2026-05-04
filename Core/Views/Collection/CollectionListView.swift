@@ -1,12 +1,14 @@
+import Foundation
 import SwiftUI
 
 struct CollectionListView: View {
-    @Binding var currentStep: Int
     @State private var shouldPresentSheet = false
     @State private var navigateToStory = false
-    
+    @State private var viewModel = CollectionsViewModel()
+
+    @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    
+
     var starredText = "Your most important\ncollections, always within reach"
     var collectionsText = "All your collections in one place.\nTap \"+\" to begin a new collection"
 
@@ -21,7 +23,7 @@ struct CollectionListView: View {
 
                     ScrollView {
                         VStack(spacing: 50) {
-                            
+
                             // STARRED SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
@@ -32,14 +34,14 @@ struct CollectionListView: View {
                                         .font(.system(size: 28))
                                     Spacer()
                                 }
-                                
-                               
+
+
                                 VStack(spacing: 15) {
                                     Image("emptyFish")
                                         .resizable()
                                         .scaledToFit()
                                         .frame(maxHeight: 70)
-                                    
+
                                     Text(starredText)
                                         .multilineTextAlignment(.center)
                                         .foregroundStyle(.gray)
@@ -50,15 +52,15 @@ struct CollectionListView: View {
                             .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
 
                             Spacer(minLength: 125)
-                            
+
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Collections")
                                         .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
-                                    
+
                                     Spacer() // Pushes button to right
-                                    
+
                                     Button {
                                         withAnimation(.spring()) {
                                             shouldPresentSheet = true
@@ -69,19 +71,33 @@ struct CollectionListView: View {
                                             .tint(.black)
                                     }
                                 }
-                                
-                                VStack(spacing: 15) {
-                                    Image("emptyFish")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(maxHeight: 70)
-                                    
-                                    Text(collectionsText)
-                                        .multilineTextAlignment(.center)
-                                        .foregroundStyle(.gray)
-                                        .font(.system(size: 16))
+
+                                if viewModel.isLoading {
+                                    ProgressView()
+                                        .frame(maxWidth: .infinity)
+                                } else if viewModel.collections.isEmpty {
+                                    VStack(spacing: 15) {
+                                        Image("emptyFish")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(maxHeight: 70)
+
+                                        Text(collectionsText)
+                                            .multilineTextAlignment(.center)
+                                            .foregroundStyle(.gray)
+                                            .font(.system(size: 16))
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                } else {
+                                    LazyVGrid(
+                                        columns: [GridItem(.adaptive(minimum: 220), spacing: 20)],
+                                        spacing: 20
+                                    ) {
+                                        ForEach(viewModel.collections, id: \.id) { collection in
+                                            CollectionCardView(collection: collection)
+                                        }
+                                    }
                                 }
-                                .frame(maxWidth: .infinity)
                             }
                             .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
                         }
@@ -115,6 +131,10 @@ struct CollectionListView: View {
                     .zIndex(1)
                 }
             }
+            .task {
+                viewModel.userId = authManager.currentUserId
+                await viewModel.loadCollections()
+            }
             .navigationDestination(isPresented: $navigateToStory) {
                 StoryView()
             }
@@ -123,6 +143,6 @@ struct CollectionListView: View {
 }
 
 #Preview {
-    @Previewable @State var currentStep = 0
-    CollectionListView(currentStep: $currentStep)
+    CollectionListView()
+        .environment(AuthManager(service: SupabaseAuthService()))
 }
