@@ -28,7 +28,9 @@ struct CollectionListView: View {
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Starred")
-                                        .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
+                                        .font(
+                                            .system(size: 30, weight: .bold, design: .default)
+                                                .width(.expanded))
                                     Image(systemName: "star.fill")
                                         .foregroundColor(.yellow)
                                         .font(.system(size: 28))
@@ -57,9 +59,11 @@ struct CollectionListView: View {
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Collections")
-                                        .font(.system(size: 30, weight: .bold, design: .default).width(.expanded))
+                                        .font(
+                                            .system(size: 30, weight: .bold, design: .default)
+                                                .width(.expanded))
 
-                                    Spacer() // Pushes button to right
+                                    Spacer()  // Pushes button to right
 
                                     Button {
                                         withAnimation(.spring()) {
@@ -111,7 +115,7 @@ struct CollectionListView: View {
                     Color.black.opacity(0.3)
                         .ignoresSafeArea()
                         .onTapGesture { shouldPresentSheet = false }
-                    NewCollectionView (
+                    NewCollectionView(
                         isPresented: $shouldPresentSheet,
                         onBegin: {
                             shouldPresentSheet = false

@@ -11,6 +11,7 @@ import Foundation
 struct FitNote: Codable, Identifiable, Hashable, Sendable {
     let id: UUID
     let lookId: UUID
+    let garmentId: UUID
     var area: String
     var note: String
     var status: FitStatus
@@ -26,6 +27,7 @@ struct FitNote: Codable, Identifiable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey {
         case id
         case lookId = "look_id"
+        case garmentId = "garment_id"
         case area
         case note
         case status

@@ -6,6 +6,7 @@ import Foundation
 import SwiftUI
 
 struct LookCreateView: View {
+    @Environment(AuthManager.self) private var authManager
     @Environment(\.dismiss) private var dismiss
 
     let viewModel: LooksViewModel
@@ -65,24 +66,21 @@ struct LookCreateView: View {
         }
     }
 
-    //Happy path: fill name, save -> dismisses, look appears in grid
-    //Sad Path: kill wifi, hit save -> sheet stays open, red error message, button re-enables
     private func save() {
-        errorMessage = nil
+        guard let uid = authManager.currentUserId else {
+            print("DEBUG: save() bailed — authManager.currentUserId is nil")
+            return
+        }
         isSaving = true
         Task {
-            let newId = await viewModel.createLook(
-                name: name, designerNotes: designerNotes.isEmpty ? nil : designerNotes)
+            await viewModel.createLook(
+                name: name,
+                designerNotes: designerNotes.isEmpty ? nil : designerNotes)
             isSaving = false
-            if newId != nil {
-                dismiss()
-            } else {
-                errorMessage = viewModel.error ?? "Couldn't save, try again"
-            }
+            dismiss()
         }
     }
 
-    // Reusable fields for name and their bindings
     private func field(label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).foregroundStyle(.coulerGray)
