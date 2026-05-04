@@ -50,9 +50,7 @@ struct ContentView: View {
                 }
             case .authenticated:
                 TabView {
-                    CollectionListView(currentStep: $currentStep)
-                        .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
-                    CollectionLibView()
+                    CollectionListView()
                         .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
                     FabricsLibView()
                         .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }
