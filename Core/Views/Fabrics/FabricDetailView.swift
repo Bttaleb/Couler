@@ -1,95 +1,71 @@
 //
-//  FabricDetailSheet.swift
+//  FabricDetailView.swift
 //  Atelier
 //
-//  Created by Bassel Taleb on 4/1/26.
+//  Read-only view of an existing fabric.
 //
 
 import Foundation
 import SwiftUI
 
-struct FabricsDetailView: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var fabricWeight: Fabric.FabricWeight = .light
-    @State private var material = ""
-    @State private var notes = ""
-    // Pass in a plain stored property of FabViewModel so we can use the CRUD ops. created in the ViewModel
-    var viewModel: FabricsViewModel
+struct FabricDetailView: View {
+    let fabric: Fabric
+
     var body: some View {
-        NavigationStack {
-            HStack {
-                VStack {
-                    //Add Color picker, add photo button, show a square of either the color or photo
-                    Text("Something")
-                }
-                VStack {
-                    VStack(alignment: .leading) {
-                        Text("Add custom fabric")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                        Text(
-                            "Import and catalogue your own custom fabrics by following the steps below"
-                        )
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                swatch
+                header
+                metadataRow
+                if let notes = fabric.notes, !notes.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Notes").foregroundStyle(.coulerGray).font(.caption)
+                        Text(notes)
                     }
-                    VStack(alignment: .leading) {
-                        Text("FABRIC NAME")
-                            .font(.caption)
-                        TextField("", text: $name)
-                            .padding(10)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(10)
-                    }
-                    VStack(alignment: .leading) {
-                        Text("MATERIAL TYPE")
-                            .font(.caption)
-                        TextField("", text: $material)
-                            .padding(10)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(10)
-                    }
-                    VStack(alignment: .leading) {
-                        Text("NOTES")
-                            .font(.caption)
-                        TextField("", text: $notes)
-                            .padding(10)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(10)
-                    }
-                    Picker("Fabric Weight: ", selection: $fabricWeight) {
-                        ForEach(Fabric.FabricWeight.allCases, id: \.self) { weight in
-                            Text(weight.rawValue).tag(weight)
-                        }
-                    }
-                    Spacer()
-                    HStack {
-                        Button("Cancel") {
-                            dismiss()
-                        }
-                        .padding(10)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(10)
-                        Button("+ Add Custom") {
-                            Task {
-                                await viewModel.createFabric(
-                                    name: name, weight: fabricWeight, userId: UUID(),
-                                    material: material, notes: notes.isEmpty ? nil : notes)
-                                dismiss()
-                            }
-                        }
-                        .padding(10)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(10)
-                    }
-                    .padding(10)
                 }
             }
+            .padding(24)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .navigationTitle(fabric.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var swatch: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(Color.coulerCream)
+            .frame(maxWidth: .infinity)
+            .frame(height: 220)
+            .overlay(
+                Text("No image")
+                    .foregroundStyle(.secondary)
+                    .opacity(fabric.imageUrl == nil ? 1 : 0)
+            )
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(fabric.name).font(.title2).fontWeight(.bold)
+            Text(fabric.material).foregroundStyle(.secondary)
+        }
+    }
+
+    private var metadataRow: some View {
+        HStack(spacing: 12) {
+            pill(label: "Weight", value: fabric.weight.rawValue.capitalized)
+        }
+    }
+
+    private func pill(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption2).foregroundStyle(.coulerGray)
+            Text(value).font(.footnote).fontWeight(.semibold)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.coulerCream))
     }
 }
 
-#Preview {
-    FabricsDetailView(viewModel: FabricsViewModel(userId: UUID()))
-}
+

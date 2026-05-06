@@ -10,13 +10,11 @@ import Supabase
 
 struct SupabaseAuthService: AuthService {
 
+    /// Must match `DatabaseService` / `StorageService` — otherwise sign-in attaches the JWT to a different client than PostgREST (RLS sees `anon`, inserts fail).
     private let client: SupabaseClient
 
     init() {
-        self.client = SupabaseClient.init(
-            supabaseURL: URL(string: AppConstants.projectURLString)!,
-            supabaseKey: AppConstants.projectAPIKey
-        )
+        self.client = supabase
     }
 
     func login(withEmail email: String, password: String) async throws -> AuthenticationState {

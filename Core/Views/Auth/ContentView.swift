@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AuthManager.self) private var authManager  // Setup authManager for user environment
+    @State private var showLogin = false
+    @State private var currentStep: Int = 0
 
     var body: some View {
         Group {
@@ -16,14 +18,53 @@ struct ContentView: View {
             case .notDetermined:
                 ProgressView()
             case .notAuthenticated:
-                LoginView()
+                ZStack {
+                    if showLogin {
+                        LoginView(
+                            onBackToHome: {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
+                                    showLogin = false
+                                }
+                            }
+                        )
+                        // Slide only
+                        .transition(
+                            .asymmetric(
+                                insertion: .move(edge: .trailing),
+                                removal: .move(edge: .trailing)
+                            )
+                        )
+                    } else {
+                        CoulerHomeView {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) {
+                                showLogin = true
+                            }
+                        }
+                        .transition(
+                            .asymmetric(
+                                insertion: .move(edge: .leading),
+                                removal: .move(edge: .leading)
+                            )
+                        )
+                    }
+                }
             case .authenticated:
-                FabricsLibView()
+                TabView {
+                    CollectionListView()
+                        .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
+                    FabricsLibView()
+                        .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }
+                }
             }
         }
         // attach task to group to configure user's auth state
         .task { await authManager.getAuthState() }
-        //get auth state from service and update authState property to redraw corresponding view
+        // After sign out only: return to the welcome screen, not on every notAuthenticated refresh
+        .onChange(of: authManager.authState) { old, new in
+            if old == .authenticated && new == .notAuthenticated {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showLogin = false }
+            }
+        }
     }
 }
 

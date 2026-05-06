@@ -7,15 +7,25 @@
 
 import SwiftUI
 
+/// Preview / legacy shell — production navigation uses ``CollectionFlowView`` from the collection list.
 struct StoryView: View {
     var body: some View {
         NavigationStack {
-            Text("TELL YOUR STORY")
-        } // navstack ending brace
-        .navigationBarBackButtonHidden()
-    } // var body ending brace
-} // struct ending brace
+            CollectionFlowView(
+                collection: Collection(
+                    id: UUID(),
+                    teamId: nil,
+                    userId: UUID(),
+                    name: "Preview Collection",
+                    season: "FW26",
+                    narrative: nil
+                )
+            )
+        }
+    }
+}
 
 #Preview {
     StoryView()
+        .environment(AuthManager(service: SupabaseAuthService()))
 }

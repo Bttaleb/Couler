@@ -8,7 +8,8 @@ struct CollectionCardView: View {
         VStack {
             //Show the collection's image
             Rectangle().fill(Color(.systemGray6))
-                .frame(width: .infinity, height: 150)
+                .frame(maxWidth: .infinity)
+                .frame(height: 150)
             Text(collection.name)
                 .fontWeight(.bold)
                 .font(.headline)
@@ -17,9 +18,3 @@ struct CollectionCardView: View {
     }
 }
 
-#Preview {
-    CollectionCardView(
-        collection: Collection(
-            teamId: UUID(), userId: UUID(), name: "Something", season: "Winter",
-            narrative: "I love snow", status: Collection.Status.delivered))
-}

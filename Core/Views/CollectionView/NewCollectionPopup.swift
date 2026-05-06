@@ -6,17 +6,19 @@
 //
 
 import SwiftUI
+import Combine
 
-struct NewCollectionPopup: View {
+struct NewCollectionView: View {
     @Environment(\.dismiss) var dismiss
     @Binding var isPresented: Bool
-    var onBegin: () -> Void
-    @State public var collectionName: String
-    @State public var designerName: String
-    @State public var seasonName: String
+    /// Collection name, season label, designer / brand (stored as collection narrative when created).
+    var onBegin: (_ collectionName: String, _ seasonName: String, _ designerName: String) -> Void
+    @AppStorage("collection name") public var collectionName: String = ""
+    @AppStorage("designer name") public var designerName: String = ""
+    @AppStorage("season name") public var seasonName: String = ""
     @State private var selectedColor: Color = .yellow
+    let textLimit = 30
     private let presets: [Color] = [.coulerCream, .red, .orange, .yellow, .green, .blue]
-    
     
     var body: some View {
         NavigationStack {
@@ -37,6 +39,10 @@ struct NewCollectionPopup: View {
                                             .fill(Color.coulerCream)
                                     ) // overlay ending brace
                                     .frame(width: 400)
+                                    .onReceive(Just(collectionName)) { _ in
+                                        collectionLimit(textLimit)
+                                    } // on receive ending brace
+
                             } // collection name vstack ending brace
                             
                             VStack (alignment: .leading, spacing: 8) {
@@ -48,11 +54,14 @@ struct NewCollectionPopup: View {
                                     .background(
                                         RoundedRectangle(cornerRadius: 10)
                                             .fill(Color.coulerCream)
-                                    ) // overlay ending brace
+                                    ) // background ending brace
                                     .frame(width: 400)
+                                    .onReceive(Just(seasonName)) { _ in
+                                        seasonLimit(textLimit)
+                                    } // on receive ending brace
                             } // season vstack ending brace
                         } // collection & season ending brace
-                        
+                         
                         VStack (alignment: .leading, spacing: 75) {
                             VStack (alignment: .leading, spacing: 8) {
                                 Text("Designer Name / Brand")
@@ -65,6 +74,9 @@ struct NewCollectionPopup: View {
                                             .fill(Color.coulerCream)
                                     ) // overlay ending brace
                                     .frame(width: 400)
+                                    .onReceive(Just(designerName)) { _ in
+                                        designerLimit(textLimit)
+                                    } // on receive ending brace
                             } // vstack ending brace
                             
                             VStack (alignment: .leading, spacing: 8) {
@@ -105,35 +117,61 @@ struct NewCollectionPopup: View {
                                 .foregroundStyle(Color.black)
                         } // cancel button ending brace
                         .buttonStyle(.bordered)
-                        .buttonBorderShape(.roundedRectangle(radius: 12))
                         .background(Color.coulerCream)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         
                         Button {
-                            onBegin()
+                            let name = collectionName.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !name.isEmpty else { return }
+                            onBegin(
+                                name,
+                                seasonName.trimmingCharacters(in: .whitespacesAndNewlines),
+                                designerName.trimmingCharacters(in: .whitespacesAndNewlines)
+                            )
                         } label: {
                             Text("Begin Collection")
                                 .padding(.horizontal, 35)
                                 .foregroundStyle(Color.white)
                         }
                         .buttonStyle(.bordered)
-                        .buttonBorderShape(.roundedRectangle(radius: 12))
                         .background(Color.black)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     } // button hstack ending brace
                 } // vstack ending brace
+                .onAppear {
+                    collectionName = ""
+                    seasonName = ""
+                    designerName = ""
+                    selectedColor = presets[0]
+                }
             } // zstack ending brace
         } // navstack ending brace
     } // var body ending brace
-}
+    
+    func collectionLimit( _ upper: Int) {
+        if collectionName.count > upper {
+            collectionName = String(collectionName.prefix(upper))
+        } // if statement ending brace
+    } // func ending brace
+    
+    func designerLimit( _ upper: Int) {
+        if designerName.count > upper {
+            designerName = String(designerName.prefix(upper))
+        } // if statement ending brace
+    } // func ending brace
+    
+    func seasonLimit( _ upper: Int) {
+        if seasonName.count > upper {
+            seasonName = String(seasonName.prefix(upper))
+        } // if statement ending brace
+    } // func ending brace
+} // struct ending brace
 
 #Preview {
-    NewCollectionPopup(
+    NewCollectionView(
         isPresented: .constant(true),
-        onBegin: {
-            print("onBegin clicked in preview")
-        },
-        collectionName: "",
-        designerName: "",
-        seasonName: "")
+        onBegin: { name, season, designer in
+            print("onBegin \(name) \(season) \(designer)")
+        }
+    )
 }
