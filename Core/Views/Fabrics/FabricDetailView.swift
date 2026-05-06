@@ -67,3 +67,5 @@ struct FabricDetailView: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.coulerCream))
     }
 }
+
+

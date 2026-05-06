@@ -122,11 +122,100 @@ final class FittingViewModel {
         }
     }
 
-    // ── Actions (filled in as we build views) ──────────────
-    // TODO: addNote(area:note:)   — when "+ Add custom note" is tapped
-    // TODO: updateNote(_:)        — when an existing note is edited
-    // TODO: deleteNote(_:)        — on swipe-to-delete
-    // TODO: setFittingStatus(_:)  — when a status pill is tapped
-    // TODO: addMedia(...)         — after PHPicker returns
-    // TODO: deleteMedia(_:)       — on long-press
+    // ── Actions ────────────────────────────────────────────
+
+    /// Updates the active garment's fitting status (Needs Work / Pending / Approved).
+    /// Persists to Supabase via DatabaseService.updateGarment.
+    /// In preview mode, mutates the in-memory `garments` array only.
+    func setFittingStatus(_ status: Garment.FittingStatus) async {
+        guard var garment = activeGarment else { return }
+        garment.fittingStatus = status
+
+        if isPreview {
+            if let idx = garments.firstIndex(where: { $0.id == garment.id }) {
+                garments[idx] = garment
+            }
+            return
+        }
+
+        do {
+            try await DatabaseService.shared.updateGarment(garment)
+            await loadActiveLookData()  // refresh garments array
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Creates a new FitNote on the active garment.
+    /// Caller provides the area (e.g. "Fit issue:" or a custom title) and note text.
+    /// `status` defaults to .pending — caller can update later via updateNote.
+    @discardableResult
+    func addNote(area: String, note: String) async -> FitNote? {
+        guard let lookId = activeLookId, let garmentId = activeGarmentId else { return nil }
+
+        let now = Date()
+        let newNote = FitNote(
+            id: UUID(),
+            lookId: lookId,
+            garmentId: garmentId,
+            area: area,
+            note: note,
+            status: .pending,
+            createdBy: nil,
+            createdAt: now,
+            updatedAt: now
+        )
+
+        if isPreview {
+            fitNotes.append(newNote)
+            return newNote
+        }
+
+        do {
+            let saved = try await DatabaseService.shared.createFitNote(newNote)
+            await loadActiveGarmentNotes()
+            return saved
+        } catch {
+            self.error = error.localizedDescription
+            return nil
+        }
+    }
+
+    /// Updates an existing FitNote (e.g. when the designer edits the text or area).
+    /// Caller passes a full updated FitNote — easiest is to mutate one from
+    /// `fitNotes` and pass it back.
+    func updateNote(_ note: FitNote) async {
+        if isPreview {
+            if let idx = fitNotes.firstIndex(where: { $0.id == note.id }) {
+                fitNotes[idx] = note
+            }
+            return
+        }
+
+        do {
+            try await DatabaseService.shared.updateFitNote(note)
+            await loadActiveGarmentNotes()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Deletes a FitNote by id.
+    func deleteNote(_ note: FitNote) async {
+        if isPreview {
+            fitNotes.removeAll { $0.id == note.id }
+            return
+        }
+
+        do {
+            try await DatabaseService.shared.deleteFitNote(id: note.id)
+            await loadActiveGarmentNotes()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    // ── TODOs that need StorageService (senior coder territory) ──
+    // TODO: addMedia(url:type:lookId:)  — after PHPicker returns + uploads to Supabase Storage
+    // TODO: deleteMedia(_:)             — on long-press, also deletes the Storage file
 }

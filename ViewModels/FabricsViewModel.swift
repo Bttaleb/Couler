@@ -7,15 +7,18 @@
 
 import Foundation
 
+@MainActor
 @Observable
 final class FabricsViewModel {
     var userId: UUID?
     var fabrics: [Fabric] = []
-    var isLoading = true
+    var isLoading = false
     var error: String?
 
-    init() {
+    init() {}
 
+    private static func defaultFabricsSeedKey(for userId: UUID) -> String {
+        "defaultFabricsSeeded.\(DefaultFabrics.catalogVersion).\(userId.uuidString.lowercased())"
     }
 
     func loadFabric() async {
@@ -24,24 +27,71 @@ final class FabricsViewModel {
         defer { isLoading = false }
         do {
             self.fabrics = try await DatabaseService.shared.fetchFabrics(userId: userId)
+            if fabrics.isEmpty {
+                await insertDefaultFabricsIfNeeded(for: userId)
+            }
         } catch {
             self.error = error.localizedDescription
         }
     }
 
+    private func insertDefaultFabricsIfNeeded(for userId: UUID) async {
+        let key = Self.defaultFabricsSeedKey(for: userId)
+        guard !DefaultFabrics.definitions.isEmpty else { return }
+
+        if UserDefaults.standard.bool(forKey: key) {
+            // Thinks defaults were seeded, but fetch is still empty (cleared table, blocked
+            // first insert, schema drift, etc.) — drop the flag and try inserts again.
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+
+        var failures = 0
+        for def in DefaultFabrics.definitions {
+            let fabric = Fabric(
+                userId: userId,
+                name: def.name,
+                material: def.material,
+                weight: def.weight,
+                notes: def.notes
+            )
+            do {
+                _ = try await DatabaseService.shared.createFabric(fabric)
+            } catch {
+                failures += 1
+                self.error = error.localizedDescription
+#if DEBUG
+                print("DEBUG: Default catalog insert FAILED — \(def.name): \(error)")
+#endif
+            }
+        }
+
+        if failures == 0 {
+            UserDefaults.standard.set(true, forKey: key)
+        }
+
+        do {
+            self.fabrics = try await DatabaseService.shared.fetchFabrics(userId: userId)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    @discardableResult
     func createFabric(
         name: String, weight: Fabric.FabricWeight, material: String, notes: String?
-    ) async {
-        guard let userId else { return }
+    ) async -> Bool {
+        guard let userId else { return false }
         let newFabric = Fabric(
             userId: userId, name: name, material: material, weight: weight, notes: notes)
         do {
             _ = try await DatabaseService.shared.createFabric(newFabric)
             print("DEBUG: Created fabric '\(name)' for user \(userId)")
             await loadFabric()
+            return true
         } catch {
             self.error = error.localizedDescription
             print("DEBUG: createFabric FAILED — \(error)")
+            return false
         }
     }
 

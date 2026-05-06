@@ -50,18 +50,21 @@ struct GarmentsFabricCard: View {
     }
     @ViewBuilder
     private var swatch: some View {
-        if let urlString = fabric.imageUrl, let url = URL(string: urlString) {
+        if let hex = fabric.swatchColorHex, let tint = Color(swatchARGBHex: hex) {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(tint)
+                .frame(width: 44, height: 36)
+        } else if let urlString = fabric.imageUrl, let url = URL(string: urlString) {
             AsyncImage(url: url) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
                 placeholderSwatch
             }
-            .frame(width:44, height: 36)
+            .frame(width: 44, height: 36)
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         } else {
             placeholderSwatch
         }
-        
     }
     
     private var placeholderSwatch: some View{

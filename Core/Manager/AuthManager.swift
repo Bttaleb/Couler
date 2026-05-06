@@ -44,6 +44,7 @@ final class AuthManager {
         do {
             try await service.signOut()  // sign out on server side
             self.authState = .notAuthenticated  // sign out on client side
+            currentUserId = nil
         } catch {
             self.error = error
             print("DEBUG: Error signing out \(error)")
@@ -56,6 +57,8 @@ final class AuthManager {
             self.authState = try await service.getAuthState()
             if self.authState == .authenticated {
                 currentUserId = service.getUserId()
+            } else {
+                currentUserId = nil
             }
         } catch {
             self.error = error

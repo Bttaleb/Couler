@@ -15,9 +15,8 @@ struct FittingRoomView: View {
     let collectionName: String
     
     
-    //functionality for status bars
-    @State private var localStatuses: [String: Garment.FittingStatus] = [:]
-    @State private var predefinedNotesByContext: [String: [String: String]] = [:]
+    // Status pills + predefined notes now write through viewModel (real wiring).
+    // Custom notes still scaffolded — auto-spawn UX needs lifecycle decision.
     @State private var customNotesByContext: [String: [CustomNoteDraft]] = [:]
     @State private var lastContextKey: String?
 
@@ -26,27 +25,35 @@ struct FittingRoomView: View {
         let garmentId = viewModel.activeGarmentId?.uuidString ?? "no-garment"
         return "\(lookId)|\(garmentId)"
     }
-    
-    private var activeStatus: Garment.FittingStatus? {
-        localStatuses[contextKey] ?? viewModel.activeGarment?.fittingStatus
-    }
 
     private func swapContext(from oldKey: String?, to newKey: String) {
-        // Save current notes to the old garments slot
+        // Predefined notes now flow through viewModel.fitNotes — no local save/load needed.
+        // Custom notes still scaffolded.
         if let oldKey = oldKey {
-            predefinedNotesByContext[oldKey] = [
-                "Fit issue:": fitIssueNote,
-                "Proportion:": proportionNote,
-                "Fabric Behavior:": fabricBehaviorNote
-            ]
             customNotesByContext[oldKey] = customNotes
         }
-        // Load notes for the NEW garment (defaults if nothing saved)
-        let saved = predefinedNotesByContext[newKey] ?? [:]
-        fitIssueNote = saved["Fit issue:"] ?? ""
-        proportionNote = saved["Proportion:"] ?? ""
-        fabricBehaviorNote = saved["Fabric Behavior:"] ?? ""
         customNotes = customNotesByContext[newKey] ?? [CustomNoteDraft()]
+    }
+
+    private func predefinedNoteBinding(area: String) -> Binding<String> {
+        Binding(
+            get: {
+                viewModel.fitNotes.first(where: {
+                    $0.area == area && $0.garmentId == viewModel.activeGarmentId
+                })?.note ?? ""
+            },
+            set: { newText in
+                if var existing = viewModel.fitNotes.first(where: {
+                    $0.area == area && $0.garmentId == viewModel.activeGarmentId
+                }) {
+                    existing.note = newText
+                    existing.updatedAt = Date()
+                    Task { await viewModel.updateNote(existing) }
+                } else {
+                    Task { await viewModel.addNote(area: area, note: newText) }
+                }
+            }
+        )
     }
 
 
@@ -55,9 +62,6 @@ struct FittingRoomView: View {
 
     
     private let predefinedAreas = ["Fit issue:", "Proportion:", "Fabric Behavior:"]
-    @State private var fitIssueNote = ""
-    @State private var proportionNote = ""
-    @State private var fabricBehaviorNote = ""
     
     // Photo picker state
     @State private var showPhotoPicker = false
@@ -217,11 +221,14 @@ struct FittingRoomView: View {
                         }
                     }
 
-                // Three predefined note slots
+                // Three predefined note slots — bound directly to viewModel.fitNotes
                 VStack(spacing: 14) {
-                    FitNoteCardView(area: "Fit issue:", note: $fitIssueNote)
-                    FitNoteCardView(area: "Proportion:", note: $proportionNote)
-                    FitNoteCardView(area: "Fabric Behavior:", note: $fabricBehaviorNote)
+                    ForEach(predefinedAreas, id: \.self) { area in
+                        FitNoteCardView(
+                            area: area,
+                            note: predefinedNoteBinding(area: area)
+                        )
+                    }
                 }
                 
                 
@@ -265,10 +272,14 @@ struct FittingRoomView: View {
             HStack(spacing: 10) {
                 ForEach(Garment.FittingStatus.allCases, id: \.self) { status in
                     Button {
-                        localStatuses[contextKey] = status
+                        Task { await viewModel.setFittingStatus(status) }
                     } label: {
                         FitStatusBadgeView(status: status)
-                            .opacity(activeStatus == status ? 1.0 : 0.4)
+                            .opacity(
+                                viewModel.activeGarment?.fittingStatus == status
+                                    ? 1.0
+                                    : 0.4
+                            )
                     }
                     .buttonStyle(.plain)
                 }
