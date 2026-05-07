@@ -33,6 +33,7 @@ final class LooksViewModel {
         do {
             looks = try await DatabaseService.shared.fetchLooks(forCollection: collectionId)
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -59,6 +60,7 @@ final class LooksViewModel {
             await loadLook()
             return created.id
         } catch {
+            guard error.shouldPresentToUser else { return nil }
             self.error = error.localizedDescription
             return nil
         }
@@ -77,6 +79,7 @@ final class LooksViewModel {
             await loadLook()
             return true
         } catch {
+            guard error.shouldPresentToUser else { return false }
             self.error = error.localizedDescription
             return false
         }
@@ -93,6 +96,7 @@ final class LooksViewModel {
             await loadLook()
             return true
         } catch {
+            guard error.shouldPresentToUser else { return false }
             self.error = error.localizedDescription
             return false
         }

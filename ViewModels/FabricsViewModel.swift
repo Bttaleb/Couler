@@ -31,6 +31,7 @@ final class FabricsViewModel {
                 await insertDefaultFabricsIfNeeded(for: userId)
             }
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }

@@ -51,6 +51,7 @@ final class FabricLooksViewModel {
             }
             self.rows = built
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }

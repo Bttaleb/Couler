@@ -49,12 +49,7 @@ struct ContentView: View {
                     }
                 }
             case .authenticated:
-                TabView {
-                    CollectionListView()
-                        .tabItem { Label("Collections", systemImage: "square.stack.3d.up") }
-                    FabricsLibView()
-                        .tabItem { Label("Fabrics", systemImage: "square.grid.2x2") }
-                }
+                CollectionListView()
             }
         }
         // attach task to group to configure user's auth state
