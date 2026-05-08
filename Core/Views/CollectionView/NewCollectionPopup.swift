@@ -43,7 +43,7 @@ struct NewCollectionView: View {
                                         RoundedRectangle(cornerRadius: 10)
                                             .fill(Color.coulerCream)
                                     )  // overlay ending brace
-                                    .frame(width: 400)
+                                    .frame(maxWidth: .infinity)
                                     .onReceive(Just(collectionName)) { _ in
                                         collectionLimit(textLimit)
                                     }  // on receive ending brace
@@ -60,7 +60,7 @@ struct NewCollectionView: View {
                                         RoundedRectangle(cornerRadius: 10)
                                             .fill(Color.coulerCream)
                                     )  // background ending brace
-                                    .frame(width: 400)
+                                    .frame(maxWidth: .infinity)
                                     .onReceive(Just(seasonName)) { _ in
                                         seasonLimit(textLimit)
                                     }  // on receive ending brace
@@ -78,7 +78,7 @@ struct NewCollectionView: View {
                                         RoundedRectangle(cornerRadius: 10)
                                             .fill(Color.coulerCream)
                                     )  // overlay ending brace
-                                    .frame(width: 400)
+                                    .frame(maxWidth: .infinity)
                                     .onReceive(Just(designerName)) { _ in
                                         designerLimit(textLimit)
                                     }  // on receive ending brace
@@ -108,7 +108,8 @@ struct NewCollectionView: View {
                                 }  // hstack ending brace
                             }  // vstack ending brace
                         }  // collection & designer hstack ending brace
-                    }  // hstack ending brace
+                    }.padding(.horizontal, 40)
+                    // hstack ending brace
 
                     Divider()
                         .frame(width: 800)
