@@ -37,8 +37,7 @@ struct CollectionListView: View {
                                         .font(.system(size: 28))
                                     Spacer()
                                 }
-                                
-                                
+
                                 VStack(spacing: 15) {
                                     Image("emptyFish")
                                         .resizable()
@@ -113,30 +112,32 @@ struct CollectionListView: View {
                             .padding(.vertical, 40)
                         }
                     }
-                    .blur(radius: shouldPresentSheet ? 5 : 0)
-                    
-                    // --- RESPONSIVE OVERLAY ---
-                    if shouldPresentSheet {
-                        Color.black.opacity(0.3)
-                            .ignoresSafeArea()
-                            .onTapGesture { shouldPresentSheet = false }
-                        NewCollectionView(
-                            isPresented: $shouldPresentSheet,
-                            onBegin: { name, season, designer in
-                                Task {
-                                    guard let userId = authManager.currentUserId else { return }
-                                    let narrative = designer.isEmpty ? nil : designer
-                                    let seasonOpt = season.isEmpty ? nil : season
-                                    if let created = await viewModel.createCollection(
-                                        name: name,
-                                        season: seasonOpt,
-                                        narrative: narrative,
-                                        userId: userId
-                                    ) {
-                                        await MainActor.run {
-                                            shouldPresentSheet = false
-                                            pipelineCollection = created
-                                        }
+                }
+                .blur(radius: shouldPresentSheet ? 5 : 0)
+
+                // --- RESPONSIVE OVERLAY ---
+                if shouldPresentSheet {
+                    Color.black.opacity(0.3)
+                        .ignoresSafeArea()
+                        .onTapGesture { shouldPresentSheet = false }
+                    NewCollectionView(
+                        isPresented: $shouldPresentSheet,
+                        onBegin: { name, season, designer, color in
+                            Task {
+                                guard let userId = authManager.currentUserId else { return }
+                                let narrative = designer.isEmpty ? nil : designer
+                                let seasonOpt = season.isEmpty ? nil : season
+                                let color = color.isEmpty ? nil : color
+                                if let created = await viewModel.createCollection(
+                                    name: name,
+                                    season: seasonOpt,
+                                    narrative: narrative,
+                                    coverColorHex: color,
+                                    userId: userId
+                                ) {
+                                    await MainActor.run {
+                                        shouldPresentSheet = false
+                                        pipelineCollection = created
                                     }
                                 }
                             }
