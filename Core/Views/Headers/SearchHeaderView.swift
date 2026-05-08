@@ -8,16 +8,15 @@
 import SwiftUI
 
 struct SearchHeaderView: View {
+    @Environment(AuthManager.self) private var authManager
+    @Binding var searchText: String // Add this binding
+    
     var body: some View {
         ZStack {
-            Color.white
-                .edgesIgnoringSafeArea(.top)
-                .frame(height: 80)
+            Color.white.edgesIgnoringSafeArea(.top).frame(height: 80)
             
             HStack(spacing: 0) {
-                
                 CoulerWordmark(markSize: 18, couToLerSpacing: -4)
-
                 Spacer()
                 
                 ZStack {
@@ -27,20 +26,28 @@ struct SearchHeaderView: View {
                     
                     HStack {
                         Image(systemName: "magnifyingglass")
-                        Text("FEATURE COMING SOON")
+                            .foregroundColor(.gray)
+                        
+                        // Functional TextField
+                        TextField("Search collections...", text: $searchText)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 14))
                     }
-                    .font(.system(size: 14))
-                    .foregroundColor(.black)
+                    .padding(.horizontal, 15)
+                    .frame(width: 400)
                 }
                 
                 Spacer()
+                
+                Button {
+                    Task { await authManager.signOut() }
+                } label: {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                        .foregroundColor(.black)
+                }
             }
             .padding(.horizontal, 40)
         }
-        .frame(maxWidth: .infinity)
     }
 }
 
-#Preview {
-    SearchHeaderView()
-}
