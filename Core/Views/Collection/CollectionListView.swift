@@ -6,32 +6,32 @@ struct CollectionListView: View {
     /// Programmatic pipeline push (replaces `NavigationPath` + `Collection`, which can fail to resolve destinations on some OS versions).
     @State private var pipelineCollection: Collection?
     @State private var viewModel = CollectionsViewModel()
-
+    
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-
+    
     var starredText = "Your most important\ncollections, always within reach"
     var collectionsText = "All your collections in one place.\nTap \"+\" to begin a new collection"
-
+    
     var body: some View {
         NavigationStack {
             ZStack {
                 Color("coulerCream")
                     .ignoresSafeArea()
-
+                
                 VStack(spacing: 60) {
-                    SearchHeaderView()
-
+                    SearchHeaderView(searchText: $viewModel.searchText)
+                    
                     ScrollView {
                         VStack(spacing: 50) {
-
+                            
                             // STARRED SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Starred")
                                         .font(
                                             .system(size: 30, weight: .bold, design: .default)
-                                                .width(.expanded))
+                                            .width(.expanded))
                                     Image(systemName: "star.fill")
                                         .foregroundColor(.yellow)
                                         .font(.system(size: 28))
@@ -43,7 +43,7 @@ struct CollectionListView: View {
                                         .resizable()
                                         .scaledToFit()
                                         .frame(maxHeight: 70)
-
+                                    
                                     Text(starredText)
                                         .multilineTextAlignment(.center)
                                         .foregroundStyle(.gray)
@@ -52,19 +52,19 @@ struct CollectionListView: View {
                                 .frame(maxWidth: .infinity)
                             }
                             .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
-
+                            
                             Spacer(minLength: 125)
-
+                            
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Collections")
                                         .font(
                                             .system(size: 30, weight: .bold, design: .default)
-                                                .width(.expanded))
-
+                                            .width(.expanded))
+                                    
                                     Spacer()  // Pushes button to right
-
+                                    
                                     Button {
                                         withAnimation(.spring()) {
                                             shouldPresentSheet = true
@@ -75,7 +75,7 @@ struct CollectionListView: View {
                                             .tint(.black)
                                     }
                                 }
-
+                                
                                 if viewModel.isLoading {
                                     ProgressView()
                                         .frame(maxWidth: .infinity)
@@ -85,7 +85,7 @@ struct CollectionListView: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(maxHeight: 70)
-
+                                        
                                         Text(collectionsText)
                                             .multilineTextAlignment(.center)
                                             .foregroundStyle(.gray)
@@ -97,20 +97,20 @@ struct CollectionListView: View {
                                         columns: [GridItem(.adaptive(minimum: 220), spacing: 20)],
                                         spacing: 20
                                     ) {
-                                        ForEach(viewModel.collections, id: \.id) { collection in
+                                        ForEach(viewModel.filteredCollections, id: \.id) { collection in
                                             Button {
                                                 pipelineCollection = collection
-                                            } label: {
+                                            } label : {
                                                 CollectionCardView(collection: collection)
                                             }
                                             .buttonStyle(.plain)
                                         }
                                     }
+                                    .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
                                 }
                             }
-                            .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
+                            .padding(.vertical, 40)
                         }
-                        .padding(.vertical, 40)
                     }
                 }
                 .blur(radius: shouldPresentSheet ? 5 : 0)
@@ -141,28 +141,29 @@ struct CollectionListView: View {
                                     }
                                 }
                             }
-                        }
-                    )
-                    .frame(maxWidth: 900)
-                    .frame(height: 550)
-                    .background(Color.white)
-                    .cornerRadius(24)
-                    .shadow(color: .black.opacity(0.2), radius: 20)
-                    .padding(.horizontal, 30)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(1)
+                        )
+                        .frame(maxWidth: 900)
+                        .frame(height: 550)
+                        .background(Color.white)
+                        .cornerRadius(24)
+                        .shadow(color: .black.opacity(0.2), radius: 20)
+                        .padding(.horizontal, 30)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .zIndex(1)
+                    }
                 }
-            }
-            .task {
-                viewModel.userId = authManager.currentUserId
-                await viewModel.loadCollections()
-            }
-            .navigationDestination(item: $pipelineCollection) { collection in
-                CollectionFlowView(collection: collection)
+                .task {
+                    viewModel.userId = authManager.currentUserId
+                    await viewModel.loadCollections()
+                }
+                .navigationDestination(item: $pipelineCollection) { collection in
+                    CollectionFlowView(collection: collection)
+                }
             }
         }
     }
 }
+
 
 #Preview {
     CollectionListView()

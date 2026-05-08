@@ -64,6 +64,7 @@ final class FittingViewModel {
             }
             await loadActiveLookData()
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -101,6 +102,7 @@ final class FittingViewModel {
             }
             await loadActiveGarmentNotes()
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -118,6 +120,7 @@ final class FittingViewModel {
             let allNotes = try await DatabaseService.shared.fetchFitNotes(forLook: lookId)
             fitNotes = allNotes.filter { $0.garmentId == activeGarmentId }
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -142,6 +145,7 @@ final class FittingViewModel {
             try await DatabaseService.shared.updateGarment(garment)
             await loadActiveLookData()  // refresh garments array
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -176,6 +180,7 @@ final class FittingViewModel {
             await loadActiveGarmentNotes()
             return saved
         } catch {
+            guard error.shouldPresentToUser else { return nil }
             self.error = error.localizedDescription
             return nil
         }
@@ -196,6 +201,7 @@ final class FittingViewModel {
             try await DatabaseService.shared.updateFitNote(note)
             await loadActiveGarmentNotes()
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -211,6 +217,7 @@ final class FittingViewModel {
             try await DatabaseService.shared.deleteFitNote(id: note.id)
             await loadActiveGarmentNotes()
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }

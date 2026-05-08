@@ -13,9 +13,18 @@ import Foundation
 final class CollectionsViewModel {
     var userId: UUID?
     var collections: [Collection] = []
+    var searchText: String = ""
     var isLoading = true
     var error: String?
 
+    var filteredCollections: [Collection] {
+           if searchText.isEmpty {
+               return collections
+           } else {
+               return collections.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+           }
+    }
+    
     func loadCollections() async {
         guard let userId else { return }
         isLoading = true
@@ -23,6 +32,7 @@ final class CollectionsViewModel {
         do {
             self.collections = try await DatabaseService.shared.fetchCollections(userId: userId)
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -40,6 +50,7 @@ final class CollectionsViewModel {
             await loadCollections()
             return saved
         } catch {
+            guard error.shouldPresentToUser else { return nil }
             self.error = error.localizedDescription
             print("DEBUG: createCollection FAILED — \(error)")
             return nil
