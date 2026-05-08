@@ -6,15 +6,16 @@ struct CollectionCardView: View {
 
     var body: some View {
         VStack {
-            //Show the collection's image
-            Rectangle().fill(Color(.systemGray6))
-                .frame(maxWidth: .infinity)
-                .frame(height: 150)
-            Text(collection.name)
-                .fontWeight(.bold)
-                .font(.headline)
-            Text(collection.season ?? "")  // Season is an optional, cant pass to Text directly
+            ScrollView {
+                //Show the collection's image
+                Rectangle().fill(Color(.systemGray6))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 150)
+                Text(collection.name)
+                    .fontWeight(.bold)
+                    .font(.headline)
+                Text(collection.season ?? "")  // Season is an optional, cant pass to Text directly
+            }
         }
     }
 }
-
