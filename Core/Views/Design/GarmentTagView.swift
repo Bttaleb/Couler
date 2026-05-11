@@ -9,12 +9,12 @@ import SwiftUI
 
 struct GarmentTagView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Looks Details")
-                .font(.system(size: 20, weight: .bold, design: .default).width(.expanded))
+                .font(.system(size: 24, weight: .bold, design: .default).width(.expanded))
                 .foregroundStyle(DesignRailPalette.ink)
 
-            Text("Document the process using the tools below")
+            Text("Begin by linking your garments to each look by selecting on all the garments that match you sketch")
                 .font(.caption)
                 .fontWeight(.light)
                 .foregroundStyle(DesignRailPalette.ink.opacity(0.55))
@@ -25,12 +25,17 @@ struct GarmentTagView: View {
                 .frame(minHeight: 120, maxHeight: .infinity, alignment: .top)
                 .padding(.top, 4)
         }
-        .padding(14)
+        .padding(17)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: DesignRailPalette.cardRadius, style: .continuous)
                 .fill(DesignRailPalette.card)
-                .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 2)
+                .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 4)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignRailPalette.cardRadius, style: .continuous)
+                .stroke(DesignRailPalette.ink.opacity(0.06), lineWidth: 1)
+    
         )
     }
 }
@@ -39,5 +44,4 @@ struct GarmentTagView: View {
     GarmentTagView()
         .frame(width: 320, height: 360)
         .padding()
-        .background(Color(red: 243 / 255, green: 239 / 255, blue: 229 / 255))
 }

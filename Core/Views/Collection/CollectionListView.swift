@@ -10,6 +10,22 @@ struct CollectionListView: View {
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     
+    private var horizontalContentPadding: CGFloat {
+        horizontalSizeClass == .compact ? 20 : 36
+    }
+    
+    private var collectionGridColumns: [GridItem] {
+        switch horizontalSizeClass {
+        case .compact:
+            return [GridItem(.flexible(), spacing: 16)]
+        default:
+            return [
+                GridItem(.flexible(), spacing: 20),
+                GridItem(.flexible(), spacing: 20),
+            ]
+        }
+    }
+    
     var starredText = "Your most important\ncollections, always within reach"
     var collectionsText = "All your collections in one place.\nTap \"+\" to begin a new collection"
     
@@ -19,11 +35,11 @@ struct CollectionListView: View {
                 Color("coulerCream")
                     .ignoresSafeArea()
                 
-                VStack(spacing: 60) {
+                VStack(spacing: 0) {
                     SearchHeaderView(searchText: $viewModel.searchText)
                     
                     ScrollView {
-                        VStack(spacing: 50) {
+                        VStack(alignment: .leading, spacing: 44) {
                             
                             // STARRED SECTION
                             VStack(alignment: .leading, spacing: 25) {
@@ -37,7 +53,7 @@ struct CollectionListView: View {
                                         .font(.system(size: 28))
                                     Spacer()
                                 }
-
+                                
                                 VStack(spacing: 15) {
                                     Image("emptyFish")
                                         .resizable()
@@ -51,9 +67,9 @@ struct CollectionListView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                             }
-                            .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
-                            
-                            Spacer(minLength: 125)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, horizontalContentPadding)
+                            .padding(.top, 8)
                             
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
@@ -93,28 +109,30 @@ struct CollectionListView: View {
                                     }
                                     .frame(maxWidth: .infinity)
                                 } else {
-                                    LazyVGrid(
-                                        columns: [GridItem(.adaptive(minimum: 220), spacing: 20)],
-                                        spacing: 20
-                                    ) {
+                                    LazyVGrid(columns: collectionGridColumns, spacing: 20) {
                                         ForEach(viewModel.filteredCollections, id: \.id) { collection in
                                             Button {
                                                 pipelineCollection = collection
-                                            } label : {
+                                            } label: {
                                                 CollectionCardView(collection: collection)
                                             }
                                             .buttonStyle(.plain)
                                         }
                                     }
-                                    .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                             }
-                            .padding(.vertical, 40)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, horizontalContentPadding)
+                            .padding(.bottom, 32)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .scrollIndicators(.visible)
                 }
                 .blur(radius: shouldPresentSheet ? 5 : 0)
-
+                
                 // --- RESPONSIVE OVERLAY ---
                 if shouldPresentSheet {
                     Color.black.opacity(0.3)
@@ -141,29 +159,28 @@ struct CollectionListView: View {
                                     }
                                 }
                             }
-                        )
-                        .frame(maxWidth: 900)
-                        .frame(height: 550)
-                        .background(Color.white)
-                        .cornerRadius(24)
-                        .shadow(color: .black.opacity(0.2), radius: 20)
-                        .padding(.horizontal, 30)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .zIndex(1)
-                    }
+                        }
+                    )
+                    .frame(maxWidth: 900)
+                    .frame(minHeight: 480, idealHeight: 540, maxHeight: 640)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .shadow(color: .black.opacity(0.2), radius: 20)
+                    .padding(.horizontal, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(1)
                 }
-                .task {
-                    viewModel.userId = authManager.currentUserId
-                    await viewModel.loadCollections()
-                }
-                .navigationDestination(item: $pipelineCollection) { collection in
-                    CollectionFlowView(collection: collection)
-                }
+            }
+            .task {
+                viewModel.userId = authManager.currentUserId
+                await viewModel.loadCollections()
+            }
+            .navigationDestination(item: $pipelineCollection) { collection in
+                CollectionFlowView(collection: collection)
             }
         }
     }
 }
-
 
 #Preview {
     CollectionListView()

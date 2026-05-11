@@ -18,37 +18,78 @@ struct GarmentTagModel: View {
     @State private var selectedGarments: [String] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            TextField("Search for a garment", text: $searchText)
-                .padding(10)
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        VStack(alignment: .leading, spacing: 10) {
+            searchField
 
             List {
                 ForEach(sortedGarments(), id: \.self) { garment in
-                    HStack {
-                        Text(garment)
-                            .font(.callout)
-                        Spacer()
-                        if selectedGarments.contains(garment) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.primary)
-                                .symbolRenderingMode(.hierarchical)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        toggle(garment)
-                    }
-                    .listRowInsets(EdgeInsets(top: 6, leading: 4, bottom: 6, trailing: 8))
-                    .listRowSeparator(.visible)
-                    .listRowBackground(Color.clear)
+                    garmentRow(garment)
                 }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, 36)
+            .listRowSpacing(6)
+            .environment(\.defaultMinListRowHeight, 42)
         }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(DesignRailPalette.ink.opacity(0.42))
+
+            TextField("Search for a garment", text: $searchText)
+                .font(.system(size: 15, weight: .regular, design: .default))
+                .foregroundStyle(DesignRailPalette.ink)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.coulerCream)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(DesignRailPalette.ink.opacity(0.08), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private func garmentRow(_ garment: String) -> some View {
+        let selected = selectedGarments.contains(garment)
+        HStack(spacing: 10) {
+            Text(garment)
+                .font(.system(size: 15, weight: .medium, design: .default))
+                .foregroundStyle(selected ? Color.white : DesignRailPalette.ink)
+
+            Spacer(minLength: 8)
+
+            if selected {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.white.opacity(0.95))
+                    .symbolRenderingMode(.hierarchical)
+            }
+        }
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            toggle(garment)
+        }
+        .listRowInsets(EdgeInsets(top: 2, leading: 9, bottom: 2, trailing: 6))
+        .listRowSeparator(.hidden)
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(selected ? DesignRailPalette.rowActive : Color.coulerCream)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(
+                            DesignRailPalette.ink.opacity(selected ? 0 : 0.07),
+                            lineWidth: 1
+                        )
+                )
+        )
     }
 
     private func toggle(_ garment: String) {
