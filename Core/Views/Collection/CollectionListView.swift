@@ -141,7 +141,7 @@ struct CollectionListView: View {
                                     }
                                 }
                             }
-                        )
+                        })
                         .frame(maxWidth: 900)
                         .frame(height: 550)
                         .background(Color.white)
@@ -162,7 +162,7 @@ struct CollectionListView: View {
             }
         }
     }
-}
+
 
 
 #Preview {
