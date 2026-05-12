@@ -44,9 +44,6 @@ struct FinalApprovalView: View {
                 bottomBar
             }
         }
-        .task {
-            await viewModel.load()
-        }
         .fullScreenCover(item: $selectedLook) { look in
             LookReviewSheet(look: look) {
                 selectedLook = nil
@@ -83,7 +80,7 @@ struct FinalApprovalView: View {
             ForEach(viewModel.looks) { look in
                 LookReviewCard(
                     lookName: look.name,
-                    thumbnailURL: nil,  // TODO: senior coder — first sketch or photo for this look
+                    thumbnailURL: viewModel.lookThumbnailURLByLookId[look.id],
                     garmentCount: look.garment.count,
                     linkedFabricCount: linkedFabricCount(in: look),
                     status: statusFor(look: look),
