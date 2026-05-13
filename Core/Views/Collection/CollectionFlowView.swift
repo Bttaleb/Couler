@@ -69,6 +69,11 @@ struct CollectionFlowView: View {
                 }
                 .padding(.top, 16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                /// Fitting + Approval stay mounted while hidden; reload shared VM whenever either stage is shown.
+                .task(id: currentStep) {
+                    guard currentStep == 3 || currentStep == 4 else { return }
+                    await fittingViewModel.load()
+                }
             }
         }
         .toolbar(.hidden, for: .tabBar)

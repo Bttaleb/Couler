@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct GarmentTagView: View {
+    /// Garments are persisted per look; pass `nil` until the user selects a look.
+    var lookId: UUID?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Looks Details")
@@ -20,7 +23,7 @@ struct GarmentTagView: View {
                 .foregroundStyle(DesignRailPalette.ink.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
 
-            GarmentTagModel()
+            GarmentTagModel(lookId: lookId)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 120, maxHeight: .infinity, alignment: .top)
                 .padding(.top, 4)
@@ -41,7 +44,7 @@ struct GarmentTagView: View {
 }
 
 #Preview {
-    GarmentTagView()
+    GarmentTagView(lookId: UUID())
         .frame(width: 320, height: 360)
         .padding()
 }

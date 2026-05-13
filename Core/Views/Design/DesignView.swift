@@ -76,7 +76,7 @@ struct DesignView: View {
 
     private var rightToolsColumn: some View {
         VStack(alignment: .leading, spacing: 12) {
-            GarmentTagView()
+            GarmentTagView(lookId: selectedLookID)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 148, idealHeight: 240, maxHeight: 340)
 
@@ -105,7 +105,7 @@ struct DesignView: View {
                     .aspectRatio(650 / 750, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
-                GarmentTagView()
+                GarmentTagView(lookId: selectedLookID)
                 DesignNotesCardView(viewModel: looksViewModel, lookId: selectedLookID ?? UUID())
 
                 HStack {
