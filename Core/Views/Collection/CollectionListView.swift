@@ -38,6 +38,8 @@ struct CollectionListView: View {
                 VStack(spacing: 0) {
                     SearchHeaderView(searchText: $viewModel.searchText)
                     
+                    Spacer(minLength: 80)
+                    
                     ScrollView {
                         VStack(alignment: .leading, spacing: 44) {
                             
@@ -71,6 +73,8 @@ struct CollectionListView: View {
                             .padding(.horizontal, horizontalContentPadding)
                             .padding(.top, 8)
                             
+                            Spacer(minLength: 120)
+
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
@@ -161,7 +165,7 @@ struct CollectionListView: View {
                             }
                         }
                     )
-                    .frame(maxWidth: 900)
+                    .frame(maxWidth: 950)
                     .frame(minHeight: 480, idealHeight: 540, maxHeight: 640)
                     .background(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
