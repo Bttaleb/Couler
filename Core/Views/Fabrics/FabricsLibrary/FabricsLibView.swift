@@ -8,12 +8,15 @@
 
 
 import SwiftUI
+import UIKit
 
 struct FabricsLibView: View {
     @Environment(AuthManager.self) private var authManager
 
     var sharedFabricsViewModel: FabricsViewModel? = nil
     var collectionSeasonLabel: String? = nil
+    /// IDs already in the session fabric bank (linking flow). Used for checkmarks on cards.
+    var bankedFabricIds: Set<UUID> = []
     var onFabricBanked: ((Fabric) -> Void)? = nil
 
     @State private var ownedViewModel = FabricsViewModel()
@@ -27,6 +30,7 @@ struct FabricsLibView: View {
                     viewModel: shared,
                     isModal: true,
                     collectionSeasonLabel: collectionSeasonLabel,
+                    bankedFabricIds: bankedFabricIds,
                     onFabricBanked: onFabricBanked
                 )
             } else {
@@ -35,6 +39,7 @@ struct FabricsLibView: View {
                         viewModel: ownedViewModel,
                         isModal: false,
                         collectionSeasonLabel: nil,
+                        bankedFabricIds: [],
                         onFabricBanked: nil
                     )
                 }
@@ -61,6 +66,7 @@ private struct FabricsLibraryScreen: View {
 
     let isModal: Bool
     let collectionSeasonLabel: String?
+    let bankedFabricIds: Set<UUID>
     let onFabricBanked: ((Fabric) -> Void)?
 
     @State private var searchText = ""
@@ -327,12 +333,18 @@ private struct FabricsLibraryScreen: View {
             LazyVGrid(columns: gridColumns, spacing: gridSpacing) {
                 ForEach(filteredFabrics) { fabric in
                     let fallback = FabricSwatchFallback.color(forMaterial: fabric.material)
+                    let isBanked = bankedFabricIds.contains(fabric.id)
 
                     if let onFabricBanked {
                         FabricLibraryGridCard(
                             fabric: fabric,
                             fallbackSwatchColor: fallback,
-                            onBankTap: { onFabricBanked(fabric) },
+                            isBanked: isBanked,
+                            onBankTap: {
+                                guard !isBanked else { return }
+                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                onFabricBanked(fabric)
+                            },
                             onColorVariantsTap: { fabricForColorVariants = fabric }
                         )
                     } else {
@@ -342,6 +354,7 @@ private struct FabricsLibraryScreen: View {
                             FabricLibraryGridCard(
                                 fabric: fabric,
                                 fallbackSwatchColor: fallback,
+                                isBanked: false,
                                 onBankTap: nil,
                                 onColorVariantsTap: { fabricForColorVariants = fabric }
                             )
@@ -386,8 +399,11 @@ private enum FabricWeightChip: String, CaseIterable {
 private struct FabricLibraryGridCard: View {
     let fabric: Fabric
     let fallbackSwatchColor: Color
+    var isBanked: Bool = false
     var onBankTap: (() -> Void)?
     let onColorVariantsTap: () -> Void
+
+    private var bankingEnabled: Bool { onBankTap != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -418,22 +434,40 @@ private struct FabricLibraryGridCard: View {
                         .font(.caption)
                         .foregroundStyle(AuthFormColors.muted)
 
-                    Text("Linked: —")
-                        .font(.caption2)
-                        .foregroundStyle(AuthFormColors.muted)
+                    Group {
+                        if bankingEnabled && isBanked {
+                            HStack(spacing: 5) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Color.green.opacity(0.92))
+                                Text("In fabric bank")
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(AuthFormColors.muted)
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("\(fabric.name) added to fabric bank")
+                        } else {
+                            Text("Linked: —")
+                                .font(.caption2)
+                                .foregroundStyle(AuthFormColors.muted)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 if let onBankTap {
                     Button(action: onBankTap) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 22, weight: .light))
-                            .foregroundStyle(AuthFormColors.ink)
+                        Image(systemName: isBanked ? "checkmark.circle.fill" : "plus")
+                            .font(.system(size: isBanked ? 24 : 22, weight: .medium))
+                            .foregroundStyle(isBanked ? Color.green.opacity(0.92) : AuthFormColors.ink)
                     }
                     .buttonStyle(.plain)
                     .frame(minWidth: 36, minHeight: 44)
                     .contentShape(Rectangle())
-                    .accessibilityLabel("Add \(fabric.name) to fabric bank")
+                    .accessibilityLabel(
+                        isBanked ? "\(fabric.name) already in fabric bank" : "Add \(fabric.name) to fabric bank"
+                    )
+                    .disabled(isBanked)
                 }
             }
             .padding(.top, 2)
@@ -594,9 +628,7 @@ private struct FabricSwatchColorPickerSheet: View {
     private func saveCustomSwatch(hex: String?) async {
         guard let hex else { return }
         saving = true
-        var draft = fabric
-        draft.swatchColorHex = hex
-        await viewModel.updateFabric(fabric: draft)
+        await viewModel.updateFabricSwatch(id: fabric.id, hex: hex)
         saving = false
         if viewModel.error == nil {
             dismiss()
@@ -605,9 +637,7 @@ private struct FabricSwatchColorPickerSheet: View {
 
     private func clearCustomSwatch() async {
         saving = true
-        var draft = fabric
-        draft.swatchColorHex = nil
-        await viewModel.updateFabric(fabric: draft)
+        await viewModel.updateFabricSwatch(id: fabric.id, hex: nil)
         saving = false
         if viewModel.error == nil {
             dismiss()

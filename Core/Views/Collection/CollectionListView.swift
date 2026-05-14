@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CollectionListView: View {
     @State private var shouldPresentSheet = false
+    @State private var isProfileOverlayPresented = false
     /// Programmatic pipeline push (replaces `NavigationPath` + `Collection`, which can fail to resolve destinations on some OS versions).
     @State private var pipelineCollection: Collection?
     @State private var viewModel = CollectionsViewModel()
@@ -36,7 +37,10 @@ struct CollectionListView: View {
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
-                    SearchHeaderView(searchText: $viewModel.searchText)
+                    SearchHeaderView(
+                        searchText: $viewModel.searchText,
+                        isProfilePresented: $isProfileOverlayPresented
+                    )
                     
                     ScrollView {
                         VStack(alignment: .leading, spacing: 44) {
@@ -131,44 +135,75 @@ struct CollectionListView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .scrollIndicators(.visible)
                 }
-                .blur(radius: shouldPresentSheet ? 5 : 0)
+                .blur(radius: shouldPresentSheet || isProfileOverlayPresented ? 5 : 0)
                 
                 // --- RESPONSIVE OVERLAY ---
                 if shouldPresentSheet {
                     Color.black.opacity(0.3)
                         .ignoresSafeArea()
                         .onTapGesture { shouldPresentSheet = false }
-                    NewCollectionView(
-                        isPresented: $shouldPresentSheet,
-                        onBegin: { name, season, designer, color in
-                            Task {
-                                guard let userId = authManager.currentUserId else { return }
-                                let narrative = designer.isEmpty ? nil : designer
-                                let seasonOpt = season.isEmpty ? nil : season
-                                let color = color.isEmpty ? nil : color
-                                if let created = await viewModel.createCollection(
-                                    name: name,
-                                    season: seasonOpt,
-                                    narrative: narrative,
-                                    coverColorHex: color,
-                                    userId: userId
-                                ) {
-                                    await MainActor.run {
-                                        shouldPresentSheet = false
-                                        pipelineCollection = created
+
+                    GeometryReader { geo in
+                        let gutter = horizontalContentPadding + 24
+                        let cardWidth = min(geo.size.width - gutter * 2, 720)
+                        ZStack {
+                            NewCollectionView(
+                                isPresented: $shouldPresentSheet,
+                                onBegin: { name, season, designer, color in
+                                    Task {
+                                        guard let userId = authManager.currentUserId else { return }
+                                        let narrative = designer.isEmpty ? nil : designer
+                                        let seasonOpt = season.isEmpty ? nil : season
+                                        let color = color.isEmpty ? nil : color
+                                        if let created = await viewModel.createCollection(
+                                            name: name,
+                                            season: seasonOpt,
+                                            narrative: narrative,
+                                            coverColorHex: color,
+                                            userId: userId
+                                        ) {
+                                            await MainActor.run {
+                                                shouldPresentSheet = false
+                                                pipelineCollection = created
+                                            }
+                                        }
                                     }
                                 }
+                            )
+                            .frame(width: cardWidth)
+                            .frame(maxHeight: geo.size.height - 40)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(Color.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .shadow(color: .black.opacity(0.18), radius: 24, x: 0, y: 12)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .zIndex(1)
+                }
+
+                if isProfileOverlayPresented {
+                    Color.black.opacity(0.35)
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.38, dampingFraction: 0.92)) {
+                                isProfileOverlayPresented = false
                             }
                         }
-                    )
-                    .frame(maxWidth: 900)
-                    .frame(minHeight: 480, idealHeight: 540, maxHeight: 640)
-                    .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .shadow(color: .black.opacity(0.2), radius: 20)
-                    .padding(.horizontal, 24)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(1)
+
+                    GeometryReader { geo in
+                        let maxCard = horizontalSizeClass == .regular ? 480.0 : 420.0
+                        let sideGutter = horizontalContentPadding + 8
+                        ZStack {
+                            ProfileOverlayView(isPresented: $isProfileOverlayPresented)
+                                .frame(maxWidth: min(geo.size.width - sideGutter * 2, maxCard))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .zIndex(2)
                 }
             }
             .task {

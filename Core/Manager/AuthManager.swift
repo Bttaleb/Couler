@@ -51,6 +51,39 @@ final class AuthManager {
         }
     }
 
+    func loadProfileCredentialSummary() async throws -> ProfileCredentialSummary {
+        try await service.loadProfileCredentialSummary()
+    }
+
+    func changePasswordWithValidation(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ) async throws {
+        guard newPassword == confirmPassword else {
+            throw ProfileAuthError.passwordConfirmationMismatch
+        }
+        let trimmedNew = newPassword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmedNew.count >= 6 else {
+            throw ProfileAuthError.passwordTooShort
+        }
+        let summary = try await service.loadProfileCredentialSummary()
+        guard summary.emailDisplay != "—", !summary.emailDisplay.isEmpty else {
+            throw ProfileAuthError.invalidEmailAddress
+        }
+        try await service.verifyCurrentPasswordAndUpdateToNew(
+            email: summary.emailDisplay,
+            currentPassword: currentPassword,
+            newPassword: trimmedNew
+        )
+    }
+
+    func deleteAccountThroughBackendIfAvailable() async throws {
+        try await service.deleteAuthenticatedAccount()
+        self.authState = .notAuthenticated
+        currentUserId = nil
+    }
+
     // if user logged in show main UI, if not show login UI
     func getAuthState() async {
         do {
