@@ -87,6 +87,7 @@ struct FabricsLinkingView: View {
             FabricsLibView(
                 sharedFabricsViewModel: fabricsViewModel,
                 collectionSeasonLabel: collectionSeasonLabel,
+                bankedFabricIds: Set(fabricBank.map(\.id)),
                 onFabricBanked: { fabric in
                     if !fabricBank.contains(where: { $0.id == fabric.id }) {
                         fabricBank.append(fabric)
