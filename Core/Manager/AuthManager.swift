@@ -18,8 +18,14 @@ final class AuthManager {
         self.service = service
     }
 
+    /// Clears the last auth error (e.g. when the user edits the login form).
+    func dismissAuthError() {
+        error = nil
+    }
+
     func login(withEmail email: String, password: String) async {
         do {
+            self.error = nil
             self.authState = try await service.login(withEmail: email, password: password)  // if try fails, hit the catch block
             currentUserId = service.getUserId()  // grab user's unqiue ID at login
 
