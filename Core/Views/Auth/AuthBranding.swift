@@ -12,6 +12,7 @@ enum AuthBranding {
     static let ink = Color(red: 20 / 255, green: 18 / 255, blue: 18 / 255)
     static let field = Color.white
     static let fieldStroke = Color.black.opacity(0.08)
+    static let hint = Color(red: 153 / 255, green: 148 / 255, blue: 140 / 255)
 }
 
 struct CoulerWordmark: View {
@@ -38,6 +39,18 @@ struct CoulerWordmark: View {
                 }
             }
         }
+    }
+}
+
+struct LoginHint: View {
+    var hintSize: CGFloat = 15
+
+    var body: some View {
+        Text("TAP TO LOGIN")
+            .font(.system(size: hintSize, weight: .medium, design: .default))
+            .foregroundStyle(AuthBranding.hint)
+            .tracking(2)
+            
     }
 }
 

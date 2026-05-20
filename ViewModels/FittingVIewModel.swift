@@ -16,6 +16,8 @@ final class FittingViewModel {
 
     // ── Data loaded from database ──────────────────────────
     var looks: [Look] = []          // every Look in this collection
+    /// Latest sketch preview URL per look (for grids such as Final Approval).
+    private(set) var lookThumbnailURLByLookId: [UUID: String] = [:]
     var garments: [Garment] = []    // garments belonging to the active Look
     var fitNotes: [FitNote] = []    // notes for the active Garment
     var media: [Media] = []         // photos/videos for the active Look
@@ -58,11 +60,18 @@ final class FittingViewModel {
         defer { isLoading = false }
 
         do {
-            looks = try await DatabaseService.shared.fetchLooks(forCollection: collectionId)
+            var fetched = try await DatabaseService.shared.fetchLooks(forCollection: collectionId)
+            lookThumbnailURLByLookId = try await fetchSketchThumbnailURLs(for: fetched)
+            fetched = try await enrichLooksWithGarmentsAndFabrics(fetched)
+            looks = fetched
+
             if activeLookId == nil {
                 activeLookId = looks.first?.id
+            } else if looks.first(where: { $0.id == activeLookId }) == nil {
+                activeLookId = looks.first?.id
             }
-            await loadActiveLookData()
+
+            await applyActiveLookFromEnrichedLooks()
         } catch {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
@@ -85,7 +94,7 @@ final class FittingViewModel {
 
     // ── Private helpers ────────────────────────────────────
 
-    /// Loads garments + media for whichever Look is currently active.
+    /// Loads garments (+ linked fabrics) and media for whichever Look is currently active.
     private func loadActiveLookData() async {
         guard let lookId = activeLookId else {
             garments = []
@@ -95,9 +104,16 @@ final class FittingViewModel {
         }
         if isPreview { return }
         do {
-            garments = try await DatabaseService.shared.fetchGarments(forLook: lookId)
+            let loaded = try await garmentsWithLinkedFabrics(forLook: lookId)
+            garments = loaded
+            if let idx = looks.firstIndex(where: { $0.id == lookId }) {
+                looks[idx].garment = loaded
+            }
+
             media = try await DatabaseService.shared.fetchMedia(forLook: lookId)
             if activeGarmentId == nil {
+                activeGarmentId = garments.first?.id
+            } else if !garments.contains(where: { $0.id == activeGarmentId }) {
                 activeGarmentId = garments.first?.id
             }
             await loadActiveGarmentNotes()
@@ -105,6 +121,62 @@ final class FittingViewModel {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
+    }
+
+    /// After ``looks`` are enriched server-side, sync ``garments`` / ``media`` / notes for ``activeLookId``.
+    private func applyActiveLookFromEnrichedLooks() async {
+        guard let lookId = activeLookId else {
+            garments = []
+            media = []
+            fitNotes = []
+            return
+        }
+        if isPreview { return }
+        garments = looks.first(where: { $0.id == lookId })?.garment ?? []
+
+        if activeGarmentId == nil {
+            activeGarmentId = garments.first?.id
+        } else if !garments.contains(where: { $0.id == activeGarmentId }) {
+            activeGarmentId = garments.first?.id
+        }
+
+        do {
+            media = try await DatabaseService.shared.fetchMedia(forLook: lookId)
+            await loadActiveGarmentNotes()
+        } catch {
+            guard error.shouldPresentToUser else { return }
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func garmentsWithLinkedFabrics(forLook lookId: UUID) async throws -> [Garment] {
+        var list = try await DatabaseService.shared.fetchGarments(forLook: lookId)
+        for i in list.indices {
+            list[i].fabric = try await DatabaseService.shared.fetchFabrics(forGarment: list[i].id)
+        }
+        return list
+    }
+
+    private func enrichLooksWithGarmentsAndFabrics(_ looks: [Look]) async throws -> [Look] {
+        var out: [Look] = []
+        for var look in looks {
+            look.garment = try await garmentsWithLinkedFabrics(forLook: look.id)
+            out.append(look)
+        }
+        return out
+    }
+
+    private func fetchSketchThumbnailURLs(for looks: [Look]) async throws -> [UUID: String] {
+        var urls: [UUID: String] = [:]
+        for look in looks {
+            let media = try await DatabaseService.shared.fetchMedia(forLook: look.id)
+            let sketches = media.filter { $0.type == .sketch }.sorted { $0.sortOrder < $1.sortOrder }
+            guard let sketch = sketches.last else { continue }
+            if let absolute = try? await StorageService.shared.displayURL(forSketchMedia: sketch).absoluteString {
+                urls[look.id] = absolute
+            }
+        }
+        return urls
     }
 
     /// Loads fit notes for whichever Garment is currently active.
@@ -127,27 +199,23 @@ final class FittingViewModel {
 
     // ── Actions ────────────────────────────────────────────
 
-    /// Updates the active garment's fitting status (Needs Work / Pending / Approved).
-    /// Persists to Supabase via DatabaseService.updateGarment.
-    /// In preview mode, mutates the in-memory `garments` array only.
+    /// Updates the active garment's fitting status in memory.
+    /// The deployed `garments` table has no `fitting_status` column yet; when you add it in Supabase,
+    /// restore `fitting_status` on ``Garment/CodingKeys`` and persist here via ``DatabaseService/updateGarment``.
     func setFittingStatus(_ status: Garment.FittingStatus) async {
         guard var garment = activeGarment else { return }
         garment.fittingStatus = status
 
-        if isPreview {
-            if let idx = garments.firstIndex(where: { $0.id == garment.id }) {
-                garments[idx] = garment
-            }
-            return
+        if let idx = garments.firstIndex(where: { $0.id == garment.id }) {
+            garments[idx] = garment
         }
 
-        do {
-            try await DatabaseService.shared.updateGarment(garment)
-            await loadActiveLookData()  // refresh garments array
-        } catch {
-            guard error.shouldPresentToUser else { return }
-            self.error = error.localizedDescription
-        }
+        guard let lid = activeLookId,
+              let li = looks.firstIndex(where: { $0.id == lid }),
+              let gi = looks[li].garment.firstIndex(where: { $0.id == garment.id })
+        else { return }
+
+        looks[li].garment[gi] = garment
     }
 
     /// Creates a new FitNote on the active garment.

@@ -80,7 +80,7 @@ struct LooksListView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("SKETCHES\nAND DESIGNS")
-                .font(.system(.title3, design: .default).weight(.bold))
+                .font(.system(.headline, design: .default).weight(.bold))
                 .fontWidth(.expanded)
                 .foregroundStyle(DesignRailPalette.ink)
                 .fixedSize(horizontal: false, vertical: true)

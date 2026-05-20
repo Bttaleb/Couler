@@ -23,6 +23,9 @@ struct FabricsLinkingView: View {
     @State private var fabricBank: [Fabric] = []
     @State private var isFullLibraryPresented = false
 
+    @State private var fabricsStageGarments: [Garment] = []
+    @State private var fabricsStageLoading = false
+
     /// Hi-fi: narrow rail · wide look preview · library + garments.
     private let leftColumnFraction: CGFloat = 0.20
     private let centerColumnFraction: CGFloat = 0.45
@@ -52,20 +55,39 @@ struct FabricsLinkingView: View {
         .task(id: authManager.currentUserId) {
             fabricsViewModel.userId = authManager.currentUserId
             await fabricsViewModel.loadFabric()
+            // Looks rail (garment / linked counts) uses Supabase too — refresh if we're already on Fabrics.
+            if currentStep == 2 {
+                await looksVM.load()
+                await refreshFabricsStageGarments()
+            }
         }
         .onChange(of: authManager.currentUserId) { _, _ in
             fabricsViewModel.userId = authManager.currentUserId
-            Task { await fabricsViewModel.loadFabric() }
+            Task {
+                await fabricsViewModel.loadFabric()
+                if currentStep == 2 {
+                    await looksVM.load()
+                    await refreshFabricsStageGarments()
+                }
+            }
         }
         .onChange(of: isFullLibraryPresented) { _, isOpen in
-            guard isOpen else { return }
             fabricsViewModel.userId = authManager.currentUserId
-            Task { await fabricsViewModel.loadFabric() }
+            Task {
+                if isOpen {
+                    await fabricsViewModel.loadFabric()
+                } else if currentStep == 2 {
+                    await fabricsViewModel.loadFabric()
+                    await looksVM.load()
+                    await refreshFabricsStageGarments()
+                }
+            }
         }
         .fullScreenCover(isPresented: $isFullLibraryPresented) {
             FabricsLibView(
                 sharedFabricsViewModel: fabricsViewModel,
                 collectionSeasonLabel: collectionSeasonLabel,
+                bankedFabricIds: Set(fabricBank.map(\.id)),
                 onFabricBanked: { fabric in
                     if !fabricBank.contains(where: { $0.id == fabric.id }) {
                         fabricBank.append(fabric)
@@ -73,9 +95,14 @@ struct FabricsLinkingView: View {
                 }
             )
         }
-        .onChange(of: currentStep) { _, stage in
-            guard stage == 2 else { return }
-            Task { await looksVM.load() }
+        /// Fabrics stays mounted while hidden (`pipelineStage` opacity), so reload rail whenever this stage becomes active.
+        .task(id: currentStep) {
+            guard currentStep == 2 else { return }
+            await looksVM.load()
+            await refreshFabricsStageGarments()
+        }
+        .task(id: selectedLookId) {
+            await refreshFabricsStageGarments()
         }
     }
 
@@ -176,7 +203,7 @@ struct FabricsLinkingView: View {
             )
             .frame(maxWidth: .infinity)
 
-            garmentsPlaceholderCard
+            garmentsLinkerCard
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             HStack(alignment: .center) {
@@ -201,7 +228,7 @@ struct FabricsLinkingView: View {
                         bankFabrics: fabricBank,
                         onOpenLibrary: { isFullLibraryPresented = true }
                     )
-                    garmentsPlaceholderCard
+                    garmentsLinkerCard
                         .frame(minHeight: 200)
 
                     HStack {
@@ -239,32 +266,103 @@ struct FabricsLinkingView: View {
         .fixedSize(horizontal: true, vertical: true)
     }
 
-    private var garmentsPlaceholderCard: some View {
+    @MainActor
+    private func refreshFabricsStageGarments() async {
+        guard currentStep == 2 else { return }
+        guard let lid = selectedLookId else {
+            fabricsStageGarments = []
+            return
+        }
+        fabricsStageLoading = true
+        defer { fabricsStageLoading = false }
+        do {
+            var list = try await DatabaseService.shared.fetchGarments(forLook: lid)
+            for i in list.indices {
+                list[i].fabric = try await DatabaseService.shared.fetchFabrics(forGarment: list[i].id)
+            }
+            fabricsStageGarments = list
+        } catch {
+            fabricsStageGarments = []
+        }
+    }
+
+    private func linkBankFabric(_ fabric: Fabric, to garment: Garment) async {
+        do {
+            try await DatabaseService.shared.linkFabric(garmentId: garment.id, fabricId: fabric.id)
+            await refreshFabricsStageGarments()
+            await looksVM.load()
+        } catch {
+            // RLS / duplicate link / network — counts refresh only on success.
+        }
+    }
+
+    private func unlinkFabricFromGarment(_ fabric: Fabric, garment: Garment) async {
+        do {
+            try await DatabaseService.shared.unlinkFabric(garmentId: garment.id, fabricId: fabric.id)
+            await refreshFabricsStageGarments()
+            await looksVM.load()
+        } catch {}
+    }
+
+    private var garmentsLinkerCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Garments")
                 .font(.title3.bold())
                 .foregroundStyle(AuthFormColors.ink)
                 .fontWidth(.expanded)
-            Text("Drag your fabrics from your library above to the selected garments below")
+
+            Text("Choose a fabric from your bank for each garment. The look rail updates as you link.")
                 .font(.caption)
                 .fontWeight(.light)
                 .foregroundStyle(AuthFormColors.muted)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Garment slots will appear here for the selected look.")
-                .font(.caption)
-                .foregroundStyle(AuthFormColors.muted.opacity(0.75))
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 140, alignment: .center)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(AuthFormColors.secondaryStroke.opacity(0.35), lineWidth: 1)
-                )
+            Group {
+                if selectedLookId == nil {
+                    garmentsEmptyState("Select a look on the left.")
+                } else if fabricsStageLoading && fabricsStageGarments.isEmpty {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: 120)
+                } else if fabricsStageGarments.isEmpty {
+                    garmentsEmptyState("No garments tagged for this look yet. Add them in Design.")
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 12) {
+                            ForEach(fabricsStageGarments) { garment in
+                                FabricsGarmentLinkRow(
+                                    garment: garment,
+                                    bankFabrics: fabricBank,
+                                    onLink: { fabric in
+                                        Task { await linkBankFabric(fabric, to: garment) }
+                                    },
+                                    onUnlink: { fabric in
+                                        Task { await unlinkFabricFromGarment(fabric, garment: garment) }
+                                    }
+                                )
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white))
         .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 3)
+    }
+
+    private func garmentsEmptyState(_ message: String) -> some View {
+        Text(message)
+            .font(.caption)
+            .foregroundStyle(AuthFormColors.muted.opacity(0.85))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(AuthFormColors.secondaryStroke.opacity(0.35), lineWidth: 1)
+            )
     }
 }
 
@@ -272,6 +370,113 @@ struct FabricsLinkingView: View {
     @Previewable @State var step = 2
     FabricsLinkingView(collectionId: UUID(), currentStep: $step)
         .environment(AuthManager(service: SupabaseAuthService()))
+}
+
+// MARK: - Garment ↔ fabric bank linking
+
+private struct FabricsGarmentLinkRow: View {
+    let garment: Garment
+    let bankFabrics: [Fabric]
+    let onLink: (Fabric) -> Void
+    let onUnlink: (Fabric) -> Void
+
+    private var linkableFromBank: [Fabric] {
+        let linked = Set(garment.fabric.map(\.id))
+        return bankFabrics.filter { !linked.contains($0.id) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(garment.name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AuthFormColors.ink)
+
+            if garment.fabric.isEmpty {
+                Text("No fabric linked")
+                    .font(.caption)
+                    .foregroundStyle(AuthFormColors.muted)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(garment.fabric) { fabric in
+                        HStack(spacing: 10) {
+                            FabricLinkerMiniSwatch(fabric: fabric)
+                            Text(fabric.name)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(AuthFormColors.ink)
+                            Spacer(minLength: 8)
+                            Button("Remove") {
+                                onUnlink(fabric)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AuthFormColors.ink.opacity(0.85))
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+
+            if bankFabrics.isEmpty {
+                Text("Open the library and bank fabrics to link them here.")
+                    .font(.caption2)
+                    .foregroundStyle(AuthFormColors.muted)
+            } else if linkableFromBank.isEmpty {
+                Text("All bank fabrics are linked for this garment.")
+                    .font(.caption2)
+                    .foregroundStyle(AuthFormColors.muted)
+            } else {
+                Menu {
+                    ForEach(linkableFromBank) { fabric in
+                        Button(fabric.name) {
+                            onLink(fabric)
+                        }
+                    }
+                } label: {
+                    Label("Link fabric from bank", systemImage: "plus.circle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AuthFormColors.ink)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(AuthFormColors.inputFill.opacity(0.45))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(AuthFormColors.secondaryStroke.opacity(0.28), lineWidth: 1)
+        )
+    }
+}
+
+private struct FabricLinkerMiniSwatch: View {
+    let fabric: Fabric
+
+    var body: some View {
+        Group {
+            if let hex = fabric.swatchColorHex, let tint = Color(swatchARGBHex: hex) {
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(tint)
+            } else if let urlString = fabric.imageUrl, let url = URL(string: urlString) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().scaledToFill()
+                    default:
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(Color.gray.opacity(0.2))
+                    }
+                }
+            } else {
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(Color(red: 0.55, green: 0.42, blue: 0.32))
+            }
+        }
+        .frame(width: 30, height: 30)
+        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+    }
 }
 
 // MARK: - Sketch preview (reads same `media` sketch rows as Design uploads)

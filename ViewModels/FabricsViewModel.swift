@@ -105,6 +105,15 @@ final class FabricsViewModel {
         }
     }
 
+    func updateFabricSwatch(id: UUID, hex: String?) async {
+        do {
+            try await DatabaseService.shared.updateFabricSwatchColor(id: id, hex: hex)
+            await loadFabric()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
     func deleteFabric(fabric: Fabric) async {
         do {
             try await DatabaseService.shared.deleteFabric(id: fabric.id)

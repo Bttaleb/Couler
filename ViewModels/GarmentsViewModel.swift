@@ -30,10 +30,12 @@ final class GarmentsViewModel {
 
     @discardableResult
     func createGarment(name: String, type: Garment.GarmentType?) async -> UUID? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedType = type ?? Garment.inferredType(forDisplayName: trimmed)
         let newGarment = Garment(
             lookId: self.looksId,
-            type: type,
-            name: name
+            type: resolvedType,
+            name: trimmed.isEmpty ? name : trimmed
         )
         if isPreview {
             garments.append(newGarment)

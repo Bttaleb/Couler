@@ -62,9 +62,6 @@ struct FittingRoomView: View {
                 }
             }
         }
-        .task {
-            await viewModel.load()
-        }
         .onAppear {
             lastContextKey = contextKey
         }

@@ -13,17 +13,37 @@ struct CollectionCardView: View {
     }
 
     var body: some View {
-        VStack {
-            ScrollView {
-                //Show the collection's image
-                Rectangle().fill(coverColor)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 150)
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(coverColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: 152)
+                .clipped()
+
+            VStack(alignment: .leading, spacing: 6) {
                 Text(collection.name)
-                    .fontWeight(.bold)
-                    .font(.headline)
-                Text(collection.season ?? "")  // Season is an optional, cant pass to Text directly
+                    .font(.headline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+
+                if let season = collection.season, !season.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(season)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.black.opacity(0.07), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
     }
 }

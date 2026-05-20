@@ -144,6 +144,21 @@ final class DatabaseService: Sendable {
             .execute()
     }
 
+    /// PATCH `swatch_color_hex` only. Pass `nil` to clear back to photo/default.
+    func updateFabricSwatchColor(id: UUID, hex: String?) async throws {
+        if let hex {
+            try await supabase.from("fabrics")
+                .update(FabricSwatchColorSetPatch(swatchColorHex: hex))
+                .eq("id", value: id)
+                .execute()
+        } else {
+            try await supabase.from("fabrics")
+                .update(FabricSwatchColorClearPatch())
+                .eq("id", value: id)
+                .execute()
+        }
+    }
+
     func deleteFabric(id: UUID) async throws {
         try await supabase.from("fabrics")
             .delete()
@@ -341,5 +356,24 @@ final class DatabaseService: Sendable {
             .single()
             .execute()
             .value
+    }
+}
+
+private struct FabricSwatchColorSetPatch: Encodable {
+    let swatchColorHex: String
+
+    enum CodingKeys: String, CodingKey {
+        case swatchColorHex = "swatch_color_hex"
+    }
+}
+
+private struct FabricSwatchColorClearPatch: Encodable {
+    enum CodingKeys: String, CodingKey {
+        case swatchColorHex = "swatch_color_hex"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeNil(forKey: .swatchColorHex)
     }
 }

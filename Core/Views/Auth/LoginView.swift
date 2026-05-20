@@ -126,7 +126,19 @@ struct LoginView: View {
                     .submitLabel(.go)
                     .onSubmit { if isFormComplete { signIn() } }
                 }
-                .padding(.bottom, 28)
+                .padding(.bottom, 12)
+
+                if let err = authManager.error {
+                    Text(AuthLoginUserMessage.message(for: err))
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Color.red.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 4)
+                        .padding(.bottom, 16)
+                        .accessibilityIdentifier("loginErrorMessage")
+                }
 
                 AuthLoginContinueButton(
                     title: "Continue to Log In",
@@ -145,10 +157,13 @@ struct LoginView: View {
                 }
             }
             .frame(maxWidth: .infinity)
+            .onChange(of: email) { _, _ in authManager.dismissAuthError() }
+            .onChange(of: password) { _, _ in authManager.dismissAuthError() }
         }
     }
 
     private func signIn() {
+        authManager.dismissAuthError()
         Task {
             await authManager.login(
                 withEmail: email,

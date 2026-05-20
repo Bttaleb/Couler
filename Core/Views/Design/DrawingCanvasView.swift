@@ -176,16 +176,17 @@ struct DrawingCanvasView: View {
 
     private var importButton: some View {
         PhotosPicker(selection: $selectedPickerSketches, matching: .images) {
-            Text("Import Sketch")
-                .font(.system(size: 14, weight: .medium))
-                .padding(.vertical, 8)
-                .padding(.horizontal, 16)
+            Image(systemName: "plus")
+                .font(.system(size: 16, weight: .medium))
+                .padding(.vertical, 10)
+                .padding(.horizontal, 12)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10)
+                    Capsule()
                         .stroke(Color.black, lineWidth: 1)
                 )
         }
         .foregroundStyle(.black)
+        .accessibilityLabel("Import sketch")
     }
 
     private func loadPersistedSketchesForActiveLook() async {

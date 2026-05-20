@@ -8,46 +8,62 @@
 import SwiftUI
 
 struct SearchHeaderView: View {
-    @Environment(AuthManager.self) private var authManager
-    @Binding var searchText: String // Add this binding
-    
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Binding var searchText: String
+    @Binding var isProfilePresented: Bool
+
+    private var horizontalPadding: CGFloat {
+        horizontalSizeClass == .compact ? 16 : 28
+    }
+
     var body: some View {
         ZStack {
             Color.white.edgesIgnoringSafeArea(.top).frame(height: 80)
-            
-            HStack(spacing: 0) {
+
+            HStack(spacing: 16) {
                 CoulerWordmark(markSize: 18, couToLerSpacing: -4)
-                Spacer()
-                
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20)
-                        .foregroundColor(.coulerCream)
-                        .frame(width: 400, height: 40)
-                    
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundColor(.gray)
-                        
-                        // Functional TextField
-                        TextField("Search collections...", text: $searchText)
-                            .textFieldStyle(.plain)
-                            .font(.system(size: 14))
+
+                Group {
+                    if horizontalSizeClass == .compact {
+                        searchFieldCapsule.frame(maxWidth: .infinity)
+                    } else {
+                        // Capsule capped ~400 pt (matches older header), centered in leftover space between wordmark and profile.
+                        Spacer(minLength: 8)
+                        searchFieldCapsule.frame(maxWidth: 400)
+                        Spacer(minLength: 8)
                     }
-                    .padding(.horizontal, 15)
-                    .frame(width: 400)
                 }
-                
-                Spacer()
-                
+
                 Button {
-                    Task { await authManager.signOut() }
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.92)) {
+                        isProfilePresented = true
+                    }
                 } label: {
-                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                    Image(systemName: "person.fill")
                         .foregroundColor(.black)
                 }
+                .padding(.leading, 4)
+                .accessibilityLabel("Profile")
             }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, horizontalPadding)
         }
     }
-}
 
+    private var searchFieldCapsule: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.gray)
+
+            TextField("Search", text: $searchText)
+                .textFieldStyle(.plain)
+                .font(.system(size: 14))
+        }
+        .padding(.horizontal, 15)
+        .frame(height: 40)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20)
+                .fill(Color.coulerCream)
+        )
+    }
+}
