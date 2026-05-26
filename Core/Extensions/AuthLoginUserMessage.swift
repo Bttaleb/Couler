@@ -40,7 +40,7 @@ enum AuthLoginUserMessage {
             || blob.contains("invalid_grant")
             || blob.contains("invalid email or password")
             || (blob.contains("invalid") && blob.contains("credentials")) {
-            return "That email or password doesn’t match our records. Try again or reset your password."
+            return "That email or password doesn’t match our records. Please try again, or create a new account."
         }
         if blob.contains("email not confirmed")
             || blob.contains("signup not allowed")

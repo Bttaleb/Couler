@@ -42,6 +42,8 @@ struct CollectionListView: View {
                         isProfilePresented: $isProfileOverlayPresented
                     )
                     
+                    Spacer(minLength: 80)
+                    
                     ScrollView {
                         VStack(alignment: .leading, spacing: 44) {
                             
@@ -75,6 +77,8 @@ struct CollectionListView: View {
                             .padding(.horizontal, horizontalContentPadding)
                             .padding(.top, 8)
                             
+                            Spacer(minLength: 120)
+
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
