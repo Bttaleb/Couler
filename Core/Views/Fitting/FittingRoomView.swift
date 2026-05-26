@@ -9,8 +9,8 @@ import PhotosUI
 import SwiftUI
 
 struct FittingRoomView: View {
+    @Environment(AuthManager.self) private var authManager
     @State var viewModel: FittingViewModel
-    @State private var localPhotos: [UIImage] = []
     let collectionName: String
 
     @State private var customNotesByContext: [String: [CustomNoteDraft]] = [:]
@@ -35,7 +35,7 @@ struct FittingRoomView: View {
 
     var onNext: () -> Void = {}
 
-    private let predefinedAreas = ["Fit issue:", "Proportion:", "Fabric Behavior:"]
+    private let predefinedAreas = FittingConstants.predefinedNoteAreas
 
     @State private var showPhotoPicker = false
     @State private var pickedItem: [PhotosPickerItem] = []
@@ -63,6 +63,7 @@ struct FittingRoomView: View {
             }
         }
         .onAppear {
+            viewModel.currentUserId = authManager.currentUserId
             lastContextKey = contextKey
         }
         .onChange(of: contextKey) { _, newKey in
@@ -76,14 +77,22 @@ struct FittingRoomView: View {
             matching: .any(of: [.images, .videos])
         )
         .onChange(of: pickedItem) { _, newItems in
+            guard !newItems.isEmpty, let uid = authManager.currentUserId else {
+                pickedItem = []
+                return
+            }
             Task {
+                var images: [UIImage] = []
                 for item in newItems {
                     if let data = try? await item.loadTransferable(type: Data.self),
                        let image = UIImage(data: data) {
-                        localPhotos.append(image)
+                        images.append(image)
                     }
                 }
                 pickedItem = []
+                if !images.isEmpty {
+                    await viewModel.uploadFittingPhotos(images, userId: uid)
+                }
             }
         }
     }
@@ -127,7 +136,6 @@ struct FittingRoomView: View {
 
             PhotoCarouselView(
                 media: viewModel.media,
-                localImages: localPhotos,
                 surfaceBackground: Color.white,
                 cornerRadius: 18,
                 showDotsWhenEmpty: true,
@@ -210,7 +218,6 @@ struct FittingRoomView: View {
 
                     PhotoCarouselView(
                         media: viewModel.media,
-                        localImages: localPhotos,
                         surfaceBackground: Color.white,
                         cornerRadius: 18,
                         showDotsWhenEmpty: true,
@@ -255,6 +262,13 @@ struct FittingRoomView: View {
                     .font(.caption)
                     .fontWeight(.light)
                     .foregroundStyle(AuthFormColors.muted)
+            }
+
+            if let message = viewModel.error {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(Color.red.opacity(0.9))
+                    .multilineTextAlignment(.leading)
             }
 
             GarmentsTabBar(
@@ -312,27 +326,12 @@ struct FittingRoomView: View {
     }
 
     private var statusSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Overall Status - \(viewModel.activeGarment?.name ?? "")")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AuthFormColors.ink)
-
-            HStack(spacing: 10) {
-                ForEach(Garment.FittingStatus.allCases, id: \.self) { status in
-                    let isSelected = viewModel.activeGarment?.fittingStatus == status
-                    Button {
-                        Task { await viewModel.setFittingStatus(status) }
-                    } label: {
-                        FitStatusBadgeView(status: status)
-                            .overlay {
-                                Capsule()
-                                    .stroke(AuthFormColors.ink, lineWidth: isSelected ? 2 : 0)
-                                    .scaleEffect(isSelected ? 1.06 : 1)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+        GarmentFittingStatusRow(
+            garmentName: viewModel.activeGarment?.name ?? "",
+            selectedStatus: viewModel.activeGarment?.fittingStatus ?? .pending,
+            isInteractive: true
+        ) { status in
+            Task { await viewModel.setFittingStatus(status) }
         }
     }
 
@@ -362,20 +361,11 @@ struct FittingRoomView: View {
     private func predefinedNoteBinding(area: String) -> Binding<String> {
         Binding(
             get: {
-                viewModel.fitNotes.first(where: {
-                    $0.area == area && $0.garmentId == viewModel.activeGarmentId
-                })?.note ?? ""
+                viewModel.predefinedNoteText(for: area, garmentId: viewModel.activeGarmentId)
             },
             set: { newText in
-                if var existing = viewModel.fitNotes.first(where: {
-                    $0.area == area && $0.garmentId == viewModel.activeGarmentId
-                }) {
-                    existing.note = newText
-                    existing.updatedAt = Date()
-                    Task { await viewModel.updateNote(existing) }
-                } else {
-                    Task { await viewModel.addNote(area: area, note: newText) }
-                }
+                viewModel.error = nil
+                viewModel.applyPredefinedNoteDraft(displayArea: area, note: newText)
             }
         )
     }
@@ -400,4 +390,5 @@ struct FittingRoomView: View {
         viewModel: vm,
         collectionName: "FW26 Collection"
     )
+    .environment(AuthManager(service: SupabaseAuthService()))
 }

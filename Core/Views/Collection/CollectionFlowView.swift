@@ -14,6 +14,7 @@ struct CollectionFlowView: View {
     let collection: Collection
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AuthManager.self) private var authManager
 
     @State private var currentStep: Int = 0
     @State private var fittingViewModel: FittingViewModel
@@ -54,7 +55,10 @@ struct CollectionFlowView: View {
                             viewModel: fittingViewModel,
                             collectionName: collection.name,
                             onNext: {
-                                withAnimation(.spring()) { currentStep = 4 }
+                                Task { @MainActor in
+                                    await fittingViewModel.flushPendingPredefinedFitNotes()
+                                    withAnimation(.spring()) { currentStep = 4 }
+                                }
                             }
                         )
                     }
@@ -71,6 +75,7 @@ struct CollectionFlowView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 /// Fitting + Approval stay mounted while hidden; reload shared VM whenever either stage is shown.
                 .task(id: currentStep) {
+                    fittingViewModel.currentUserId = authManager.currentUserId
                     guard currentStep == 3 || currentStep == 4 else { return }
                     await fittingViewModel.load()
                 }

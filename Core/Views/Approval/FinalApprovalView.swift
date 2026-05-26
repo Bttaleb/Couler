@@ -45,7 +45,7 @@ struct FinalApprovalView: View {
             }
         }
         .fullScreenCover(item: $selectedLook) { look in
-            LookReviewSheet(look: look) {
+            LookReviewSheet(look: look, viewModel: viewModel) {
                 selectedLook = nil
             }
         }

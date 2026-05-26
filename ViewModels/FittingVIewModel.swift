@@ -9,32 +9,37 @@
 
 import Foundation
 import Supabase
+import UIKit
 
+@MainActor
 @Observable
 final class FittingViewModel {
     let collectionId: UUID
 
     // ── Data loaded from database ──────────────────────────
-    var looks: [Look] = []          // every Look in this collection
-    /// Latest sketch preview URL per look (for grids such as Final Approval).
+    var looks: [Look] = []
     private(set) var lookThumbnailURLByLookId: [UUID: String] = [:]
-    var garments: [Garment] = []    // garments belonging to the active Look
-    var fitNotes: [FitNote] = []    // notes for the active Garment
-    var media: [Media] = []         // photos/videos for the active Look
+    var garments: [Garment] = []
+    var fitNotes: [FitNote] = []
+    var media: [Media] = []
 
-    // ── Active selection ───────────────────────────────────
     var activeLookId: UUID?
     var activeGarmentId: UUID?
 
-    // ── UI state ───────────────────────────────────────────
     var isLoading = true
     var error: String?
 
-    /// When true, skips network calls and mutates state in memory.
-    /// Used in #Preview blocks so SwiftUI previews don't hit Supabase.
     var isPreview: Bool = false
 
-    // ── Computed properties (no extra storage) ─────────────
+    /// Set from Fitting Room (``AuthManager.currentUserId``) for ``fit_notes.created_by``.
+    var currentUserId: UUID?
+
+    private var unsyncedPredefinedNoteIds: Set<UUID> = []
+    private var predefinedDebouncers: [String: Task<Void, Never>] = [:]
+    /// In-memory notes for every garment on the active look (survives tab / look switches before DB round-trip).
+    private var notesByGarmentId: [UUID: [FitNote]] = [:]
+    private var notesCacheLookId: UUID?
+
     var activeLook: Look? {
         looks.first { $0.id == activeLookId }
     }
@@ -43,18 +48,27 @@ final class FittingViewModel {
         garments.first { $0.id == activeGarmentId }
     }
 
+    /// Fitting-session photos/videos only (excludes design sketches in Approval carousel).
+    var fittingSessionMedia: [Media] {
+        media.filter { $0.type == .photo || $0.type == .video }
+    }
+
     init(collectionId: UUID) {
         self.collectionId = collectionId
     }
 
-    // ── Load ───────────────────────────────────────────────
+    // MARK: - Load
 
-    /// Initial page load. Fetches every Look in the collection,
-    /// auto-selects the first one, then loads its garments + media.
     func load() async {
         if isPreview {
             isLoading = false
             return
+        }
+        if let departingId = activeGarmentId {
+            syncNotesCache(for: departingId)
+            await flushPendingPredefinedFitNotes(for: departingId)
+        } else {
+            await flushPendingPredefinedFitNotes()
         }
         isLoading = true
         defer { isLoading = false }
@@ -78,23 +92,48 @@ final class FittingViewModel {
         }
     }
 
-    /// Switches the active Look (called when user taps a Look tab).
-    /// Resets the active Garment so the first one in the new Look gets selected.
     func selectLook(_ look: Look) async {
+        if let departingId = activeGarmentId {
+            syncNotesCache(for: departingId)
+        }
+        await flushAllNotesInCache()
+        if let departingId = activeGarmentId {
+            await flushPendingPredefinedFitNotes(for: departingId)
+        }
+
+        let lookChanged = activeLookId != look.id
         activeLookId = look.id
         activeGarmentId = nil
+
+        if lookChanged {
+            // Garment ids are globally unique — keep other looks' cached notes after flush above.
+            notesCacheLookId = nil
+        }
         await loadActiveLookData()
     }
 
-    /// Switches the active Garment (called when user taps a Garment tab).
     func selectGarment(_ garment: Garment) async {
+        if let departingId = activeGarmentId, departingId != garment.id {
+            syncNotesCache(for: departingId)
+            await flushPendingPredefinedFitNotes(for: departingId)
+        }
         activeGarmentId = garment.id
-        await loadActiveGarmentNotes()
+        await hydrateActiveGarmentNotes()
     }
 
-    // ── Private helpers ────────────────────────────────────
+    /// Read-only helper for Approval — checks in-memory cache first, then active ``fitNotes``.
+    func predefinedNoteText(for displayArea: String, garmentId: UUID? = nil) -> String {
+        let area = FittingConstants.persistedArea(forDisplay: displayArea)
+        let gid = garmentId ?? activeGarmentId
+        guard let gid else { return "" }
+        if let cached = notesByGarmentId[gid]?.first(where: { $0.area == area })?.note {
+            return cached
+        }
+        return fitNotes.first(where: { $0.area == area && $0.garmentId == gid })?.note ?? ""
+    }
 
-    /// Loads garments (+ linked fabrics) and media for whichever Look is currently active.
+    // MARK: - Private load helpers
+
     private func loadActiveLookData() async {
         guard let lookId = activeLookId else {
             garments = []
@@ -110,25 +149,29 @@ final class FittingViewModel {
                 looks[idx].garment = loaded
             }
 
-            media = try await DatabaseService.shared.fetchMedia(forLook: lookId)
+            let rawMedia = try await DatabaseService.shared.fetchMedia(forLook: lookId)
+            media = await resolveMediaDisplayURLs(rawMedia)
+
             if activeGarmentId == nil {
                 activeGarmentId = garments.first?.id
             } else if !garments.contains(where: { $0.id == activeGarmentId }) {
                 activeGarmentId = garments.first?.id
             }
-            await loadActiveGarmentNotes()
+            await prefetchNotesForActiveLook()
+            await hydrateActiveGarmentNotes()
         } catch {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
 
-    /// After ``looks`` are enriched server-side, sync ``garments`` / ``media`` / notes for ``activeLookId``.
     private func applyActiveLookFromEnrichedLooks() async {
         guard let lookId = activeLookId else {
             garments = []
             media = []
             fitNotes = []
+            notesByGarmentId = [:]
+            notesCacheLookId = nil
             return
         }
         if isPreview { return }
@@ -141,8 +184,10 @@ final class FittingViewModel {
         }
 
         do {
-            media = try await DatabaseService.shared.fetchMedia(forLook: lookId)
-            await loadActiveGarmentNotes()
+            let rawMedia = try await DatabaseService.shared.fetchMedia(forLook: lookId)
+            media = await resolveMediaDisplayURLs(rawMedia)
+            await prefetchNotesForActiveLook()
+            await hydrateActiveGarmentNotes()
         } catch {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
@@ -179,29 +224,274 @@ final class FittingViewModel {
         return urls
     }
 
-    /// Loads fit notes for whichever Garment is currently active.
-    /// `fetchFitNotes` returns every note for the Look, so we filter
-    /// down to just the active Garment here.
-    private func loadActiveGarmentNotes() async {
-        guard let lookId = activeLookId else {
-            fitNotes = []
-            return
+    private func resolveMediaDisplayURLs(_ items: [Media]) async -> [Media] {
+        var out: [Media] = []
+        for var item in items {
+            if let url = try? await StorageService.shared.resolveDisplayURL(for: item) {
+                item.url = url.absoluteString
+            }
+            out.append(item)
         }
-        if isPreview { return }
+        return out
+    }
+
+    private func prefetchNotesForActiveLook() async {
+        guard let lookId = activeLookId, !isPreview else { return }
         do {
             let allNotes = try await DatabaseService.shared.fetchFitNotes(forLook: lookId)
-            fitNotes = allNotes.filter { $0.garmentId == activeGarmentId }
+            var grouped: [UUID: [FitNote]] = [:]
+            for var note in allNotes {
+                note.area = FittingConstants.persistedArea(forDisplay: note.area)
+                grouped[note.garmentId, default: []].append(note)
+            }
+            for (garmentId, rows) in grouped {
+                let serverMerged = mergeNotesByArea(rows)
+                let cached = notesByGarmentId[garmentId] ?? []
+                notesByGarmentId[garmentId] = mergeNotesPreservingUnsynced(
+                    server: serverMerged,
+                    local: cached
+                )
+            }
+            notesCacheLookId = lookId
         } catch {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
 
-    // ── Actions ────────────────────────────────────────────
+    private func hydrateActiveGarmentNotes() async {
+        guard let garmentId = activeGarmentId else {
+            fitNotes = []
+            return
+        }
+        if isPreview { return }
 
-    /// Updates the active garment's fitting status in memory.
-    /// The deployed `garments` table has no `fitting_status` column yet; when you add it in Supabase,
-    /// restore `fitting_status` on ``Garment/CodingKeys`` and persist here via ``DatabaseService/updateGarment``.
+        if notesCacheLookId != activeLookId {
+            await prefetchNotesForActiveLook()
+        }
+
+        fitNotes = notesByGarmentId[garmentId] ?? []
+        pruneStaleUnsyncedIds()
+    }
+
+    private func syncNotesCache(for garmentId: UUID) {
+        let rows = fitNotes.filter { $0.garmentId == garmentId }
+        guard !rows.isEmpty else { return }
+        notesByGarmentId[garmentId] = mergeNotesByArea(
+            (notesByGarmentId[garmentId] ?? []) + rows
+        )
+    }
+
+    private func mergeNotesByArea(_ notes: [FitNote]) -> [FitNote] {
+        var latestByArea: [String: FitNote] = [:]
+        for note in notes {
+            if let existing = latestByArea[note.area] {
+                latestByArea[note.area] = note.updatedAt > existing.updatedAt ? note : existing
+            } else {
+                latestByArea[note.area] = note
+            }
+        }
+        return latestByArea.values.sorted {
+            ($0.updatedAt, $0.createdAt) > ($1.updatedAt, $1.createdAt)
+        }
+    }
+
+    /// Local unsynced drafts win over server rows until insert succeeds.
+    private func mergeNotesPreservingUnsynced(server: [FitNote], local: [FitNote]) -> [FitNote] {
+        var byArea = Dictionary(uniqueKeysWithValues: server.map { ($0.area, $0) })
+        for note in local {
+            if unsyncedPredefinedNoteIds.contains(note.id) {
+                byArea[note.area] = note
+            } else if let existing = byArea[note.area] {
+                byArea[note.area] = note.updatedAt > existing.updatedAt ? note : existing
+            } else {
+                byArea[note.area] = note
+            }
+        }
+        return byArea.values.sorted {
+            ($0.updatedAt, $0.createdAt) > ($1.updatedAt, $1.createdAt)
+        }
+    }
+
+    private func replaceNoteInCache(_ note: FitNote, replacingId: UUID? = nil) {
+        var list = notesByGarmentId[note.garmentId] ?? []
+        if let replacingId, let idx = list.firstIndex(where: { $0.id == replacingId }) {
+            list[idx] = note
+        } else if let idx = list.firstIndex(where: { $0.area == note.area && $0.garmentId == note.garmentId }) {
+            list[idx] = note
+        } else {
+            list.insert(note, at: 0)
+        }
+        notesByGarmentId[note.garmentId] = mergeNotesByArea(list)
+        if activeGarmentId == note.garmentId {
+            fitNotes = notesByGarmentId[note.garmentId] ?? []
+        }
+    }
+
+    // MARK: - Predefined notes (upsert + debounce)
+
+    func applyPredefinedNoteDraft(displayArea: String, note: String) {
+        let area = FittingConstants.persistedArea(forDisplay: displayArea)
+        let clipped = Self.clippedNote(note)
+        guard let lookId = activeLookId, let garmentId = activeGarmentId else { return }
+        let trimmedEmpty = clipped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
+        if let idx = fitNotes.firstIndex(where: {
+            $0.area == area && $0.garmentId == garmentId
+        }) {
+            let id = fitNotes[idx].id
+
+            if trimmedEmpty && unsyncedPredefinedNoteIds.contains(id) {
+                let key = predefinedDebounceKey(area: area, garmentId: garmentId)
+                unsyncedPredefinedNoteIds.remove(id)
+                fitNotes.remove(at: idx)
+                notesByGarmentId[garmentId] = notesByGarmentId[garmentId]?.filter { $0.id != id }
+                predefinedDebouncers[key]?.cancel()
+                predefinedDebouncers.removeValue(forKey: key)
+                return
+            }
+
+            fitNotes[idx].note = clipped
+            fitNotes[idx].updatedAt = Date()
+        } else {
+            guard !trimmedEmpty else { return }
+            let now = Date()
+            let row = FitNote(
+                id: UUID(),
+                lookId: lookId,
+                garmentId: garmentId,
+                area: area,
+                note: clipped,
+                status: .pending,
+                createdBy: nil,
+                createdAt: now,
+                updatedAt: now
+            )
+            unsyncedPredefinedNoteIds.insert(row.id)
+            fitNotes.insert(row, at: 0)
+        }
+
+        syncNotesCache(for: garmentId)
+
+        guard !isPreview else { return }
+        schedulePredefinedFitNotePersist(area: area, garmentId: garmentId)
+    }
+
+    func flushPendingPredefinedFitNotes() async {
+        guard let gid = activeGarmentId else {
+            cancelAllPredefinedDebouncers()
+            return
+        }
+        syncNotesCache(for: gid)
+        await flushPendingPredefinedFitNotes(for: gid)
+    }
+
+    func flushPendingPredefinedFitNotes(for garmentId: UUID) async {
+        if isPreview {
+            cancelAllPredefinedDebouncers()
+            return
+        }
+        cancelAllPredefinedDebouncers()
+        syncNotesCache(for: garmentId)
+        let rows = notesByGarmentId[garmentId] ?? fitNotes.filter { $0.garmentId == garmentId }
+        for area in Set(rows.map(\.area)).sorted() {
+            await persistPredefinedFitNote(area: area, garmentId: garmentId)
+        }
+    }
+
+    private func flushAllNotesInCache() async {
+        if let activeGarmentId {
+            syncNotesCache(for: activeGarmentId)
+        }
+        var garmentIds = Set(notesByGarmentId.keys)
+        if let activeGarmentId {
+            garmentIds.insert(activeGarmentId)
+        }
+        for garmentId in garmentIds.sorted(by: { $0.uuidString < $1.uuidString }) {
+            await flushPendingPredefinedFitNotes(for: garmentId)
+        }
+    }
+
+    private func reportPersistError(_ error: Error, context: String) {
+        guard error.shouldPresentToUser else { return }
+        self.error = error.localizedDescription
+#if DEBUG
+        print("FittingViewModel \(context): \(error)")
+#endif
+    }
+
+    private static func clippedNote(_ text: String) -> String {
+        String(text.prefix(FittingConstants.noteCharacterLimit))
+    }
+
+    private func predefinedDebounceKey(area: String, garmentId: UUID) -> String {
+        "\(garmentId.uuidString)|\(area)"
+    }
+
+    private func cancelAllPredefinedDebouncers() {
+        predefinedDebouncers.values.forEach { $0.cancel() }
+        predefinedDebouncers.removeAll()
+    }
+
+    private func pruneStaleUnsyncedIds() {
+        unsyncedPredefinedNoteIds = unsyncedPredefinedNoteIds.filter { id in
+            fitNotes.contains { $0.id == id }
+                || notesByGarmentId.values.contains { rows in rows.contains { $0.id == id } }
+        }
+    }
+
+    private func schedulePredefinedFitNotePersist(area: String, garmentId: UUID) {
+        let key = predefinedDebounceKey(area: area, garmentId: garmentId)
+        predefinedDebouncers[key]?.cancel()
+        predefinedDebouncers[key] = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(FittingConstants.notePersistDebounceMs))
+            guard !Task.isCancelled else { return }
+            await persistPredefinedFitNote(area: area, garmentId: garmentId)
+            predefinedDebouncers.removeValue(forKey: key)
+        }
+    }
+
+    private func persistPredefinedFitNote(area: String, garmentId: UUID) async {
+        guard !isPreview else { return }
+        let draft = (notesByGarmentId[garmentId] ?? fitNotes).first(where: {
+            $0.area == area && $0.garmentId == garmentId
+        })
+        guard let draft else { return }
+
+        let trimmedEmpty = draft.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if trimmedEmpty {
+            unsyncedPredefinedNoteIds.remove(draft.id)
+            notesByGarmentId[garmentId] = notesByGarmentId[garmentId]?.filter { $0.id != draft.id }
+            if activeGarmentId == garmentId {
+                fitNotes = notesByGarmentId[garmentId] ?? []
+            }
+            return
+        }
+
+        let lookId = draft.lookId
+        let updatedAt = Date()
+        let createdBy = draft.createdBy ?? currentUserId
+
+        do {
+            let saved = try await DatabaseService.shared.saveFitNote(
+                lookId: lookId,
+                garmentId: garmentId,
+                area: area,
+                note: draft.note,
+                status: draft.status,
+                createdBy: createdBy,
+                updatedAt: updatedAt
+            )
+            unsyncedPredefinedNoteIds.remove(draft.id)
+            replaceNoteInCache(saved, replacingId: draft.id)
+            error = nil
+        } catch {
+            reportPersistError(error, context: "persist note \(area)")
+        }
+    }
+
+    // MARK: - Fitting status
+
     func setFittingStatus(_ status: Garment.FittingStatus) async {
         guard var garment = activeGarment else { return }
         garment.fittingStatus = status
@@ -216,47 +506,67 @@ final class FittingViewModel {
         else { return }
 
         looks[li].garment[gi] = garment
+
+        guard !isPreview else { return }
+        do {
+            try await DatabaseService.shared.updateGarmentFittingStatus(id: garment.id, status: status)
+        } catch {
+            guard error.shouldPresentToUser else { return }
+            self.error = error.localizedDescription
+        }
     }
 
-    /// Creates a new FitNote on the active garment.
-    /// Caller provides the area (e.g. "Fit issue:" or a custom title) and note text.
-    /// `status` defaults to .pending — caller can update later via updateNote.
+    // MARK: - Fitting photos
+
+    func uploadFittingPhotos(_ images: [UIImage], userId: UUID) async {
+        guard let lookId = activeLookId, !isPreview else { return }
+        for image in images {
+            guard let jpeg = image.jpegData(compressionQuality: 0.88) else { continue }
+            let path = StorageService.storagePath(userId: userId, collectionId: collectionId)
+            do {
+                _ = try await StorageService.shared.uploadPhoto(
+                    bucket: .fittingPhotos,
+                    path: path,
+                    data: jpeg
+                )
+                let displayURL = try await StorageService.shared.getURL(bucket: .fittingPhotos, path: path)
+                let existing = try await DatabaseService.shared.fetchMedia(forLook: lookId)
+                let nextOrder = (existing.map(\.sortOrder).max() ?? -1) + 1
+                let row = Media(
+                    id: UUID(),
+                    collectionId: collectionId,
+                    lookId: lookId,
+                    type: .photo,
+                    url: displayURL.absoluteString,
+                    caption: path,
+                    sortOrder: nextOrder,
+                    uploadedBy: userId,
+                    createdAt: Date()
+                )
+                _ = try await DatabaseService.shared.createMedia(row)
+            } catch {
+                guard error.shouldPresentToUser else { return }
+                self.error = error.localizedDescription
+            }
+        }
+        do {
+            let rawMedia = try await DatabaseService.shared.fetchMedia(forLook: lookId)
+            media = await resolveMediaDisplayURLs(rawMedia)
+        } catch {
+            guard error.shouldPresentToUser else { return }
+            self.error = error.localizedDescription
+        }
+    }
+
+    // MARK: - Legacy note API (custom notes later)
+
     @discardableResult
     func addNote(area: String, note: String) async -> FitNote? {
-        guard let lookId = activeLookId, let garmentId = activeGarmentId else { return nil }
-
-        let now = Date()
-        let newNote = FitNote(
-            id: UUID(),
-            lookId: lookId,
-            garmentId: garmentId,
-            area: area,
-            note: note,
-            status: .pending,
-            createdBy: nil,
-            createdAt: now,
-            updatedAt: now
-        )
-
-        if isPreview {
-            fitNotes.append(newNote)
-            return newNote
-        }
-
-        do {
-            let saved = try await DatabaseService.shared.createFitNote(newNote)
-            await loadActiveGarmentNotes()
-            return saved
-        } catch {
-            guard error.shouldPresentToUser else { return nil }
-            self.error = error.localizedDescription
-            return nil
-        }
+        applyPredefinedNoteDraft(displayArea: area, note: note)
+        await flushPendingPredefinedFitNotes()
+        return fitNotes.first(where: { $0.area == area && $0.garmentId == activeGarmentId })
     }
 
-    /// Updates an existing FitNote (e.g. when the designer edits the text or area).
-    /// Caller passes a full updated FitNote — easiest is to mutate one from
-    /// `fitNotes` and pass it back.
     func updateNote(_ note: FitNote) async {
         if isPreview {
             if let idx = fitNotes.firstIndex(where: { $0.id == note.id }) {
@@ -264,33 +574,29 @@ final class FittingViewModel {
             }
             return
         }
-
         do {
             try await DatabaseService.shared.updateFitNote(note)
-            await loadActiveGarmentNotes()
+            if let idx = fitNotes.firstIndex(where: { $0.id == note.id }) {
+                fitNotes[idx] = note
+            }
         } catch {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
 
-    /// Deletes a FitNote by id.
     func deleteNote(_ note: FitNote) async {
         if isPreview {
             fitNotes.removeAll { $0.id == note.id }
             return
         }
-
         do {
             try await DatabaseService.shared.deleteFitNote(id: note.id)
-            await loadActiveGarmentNotes()
+            notesByGarmentId[note.garmentId] = notesByGarmentId[note.garmentId]?.filter { $0.id != note.id }
+            await hydrateActiveGarmentNotes()
         } catch {
             guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
-
-    // ── TODOs that need StorageService (senior coder territory) ──
-    // TODO: addMedia(url:type:lookId:)  — after PHPicker returns + uploads to Supabase Storage
-    // TODO: deleteMedia(_:)             — on long-press, also deletes the Storage file
 }
