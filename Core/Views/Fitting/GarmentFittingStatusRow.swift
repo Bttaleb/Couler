@@ -35,6 +35,7 @@ struct GarmentFittingStatusRow: View {
                     }
                 }
             }
+            .padding(.vertical, 3)
             .allowsHitTesting(isInteractive)
         }
     }
@@ -43,9 +44,11 @@ struct GarmentFittingStatusRow: View {
     private func statusPill(status: Garment.FittingStatus, isSelected: Bool) -> some View {
         FitStatusBadgeView(status: status)
             .overlay {
-                Capsule()
-                    .stroke(AuthFormColors.ink, lineWidth: isSelected ? 2 : 0)
-                    .scaleEffect(isSelected ? 1.06 : 1)
+                if isSelected {
+                    Capsule()
+                        .stroke(AuthFormColors.ink, lineWidth: 2)
+                }
             }
+            .padding(2)
     }
 }

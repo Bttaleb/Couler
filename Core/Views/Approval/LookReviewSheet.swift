@@ -78,6 +78,7 @@ struct LookReviewSheet: View {
                 garmentTabs
                 linkedFabricSection
                 predefinedNotesSection
+                customNotesSection
                 statusSection
                     .padding(.top, 4)
             }
@@ -146,6 +147,30 @@ struct LookReviewSheet: View {
                 )
             }
         }
+    }
+
+    private var customNotesSection: some View {
+        Group {
+            if !viewModel.customNotes().isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    Divider()
+                        .padding(.vertical, 4)
+
+                    ForEach(viewModel.customNotes()) { note in
+                        FitNoteCardView(
+                            area: customNoteTitle(for: note),
+                            note: .constant(note.note),
+                            isReadOnly: true
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private func customNoteTitle(for note: FitNote) -> String {
+        let title = FittingConstants.displayTitle(forPersistedArea: note.area)
+        return title.isEmpty ? FittingConstants.defaultCustomNoteTitle : title
     }
 
     private var statusSection: some View {

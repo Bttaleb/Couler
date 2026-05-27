@@ -11,21 +11,12 @@ struct FitNoteCardView: View {
     let area: String
     @Binding var note: String
     var isReadOnly: Bool = false
-    var characterLimit: Int = FittingConstants.noteCharacterLimit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(area)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AuthFormColors.ink)
-                Spacer()
-                if !isReadOnly {
-                    Text("\(note.count)/\(characterLimit)")
-                        .font(.caption2)
-                        .foregroundStyle(AuthFormColors.muted)
-                }
-            }
+            Text(area)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AuthFormColors.ink)
 
             Group {
                 if isReadOnly {

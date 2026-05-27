@@ -13,15 +13,6 @@ struct FittingRoomView: View {
     @State var viewModel: FittingViewModel
     let collectionName: String
 
-    @State private var customNotesByContext: [String: [CustomNoteDraft]] = [:]
-    @State private var lastContextKey: String?
-
-    private var contextKey: String {
-        let lookId = viewModel.activeLookId?.uuidString ?? "no-look"
-        let garmentId = viewModel.activeGarmentId?.uuidString ?? "no-garment"
-        return "\(lookId)|\(garmentId)"
-    }
-
     /// Hi-fi mirrors Design/Fabrics framing: fills the pipeline stage minus shared horizontal gutters.
     private let fittingStudioMinimumWidth: CGFloat = 680
     private let fittingLeftFraction: CGFloat = 0.45
@@ -40,14 +31,6 @@ struct FittingRoomView: View {
     @State private var showPhotoPicker = false
     @State private var pickedItem: [PhotosPickerItem] = []
 
-    private struct CustomNoteDraft: Identifiable {
-        let id = UUID()
-        var area: String = ""
-        var note: String = ""
-    }
-
-    @State private var customNotes: [CustomNoteDraft] = [CustomNoteDraft()]
-
     var body: some View {
         ZStack {
             Color.coulerCream
@@ -64,11 +47,6 @@ struct FittingRoomView: View {
         }
         .onAppear {
             viewModel.currentUserId = authManager.currentUserId
-            lastContextKey = contextKey
-        }
-        .onChange(of: contextKey) { _, newKey in
-            swapContext(from: lastContextKey, to: newKey)
-            lastContextKey = newKey
         }
         .photosPicker(
             isPresented: $showPhotoPicker,
@@ -305,17 +283,31 @@ struct FittingRoomView: View {
             Divider()
                 .padding(.vertical, 4)
 
-            VStack(spacing: 14) {
-                ForEach($customNotes) { $draft in
-                    CustomNoteCardView(
-                        area: $draft.area,
-                        note: $draft.note
-                    )
+            Button(action: { viewModel.addCustomNote() }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                    Text("Add custom note")
                 }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AuthFormColors.ink)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule()
+                        .fill(AuthFormColors.inputFill)
+                )
             }
-            .onChange(of: customNotes.last?.area ?? "") { _, newValue in
-                if !newValue.isEmpty {
-                    customNotes.append(CustomNoteDraft())
+            .buttonStyle(.plain)
+
+            VStack(spacing: 14) {
+                ForEach(viewModel.customNotes()) { note in
+                    CustomNoteCardView(
+                        title: customTitleBinding(noteId: note.id),
+                        note: customNoteBinding(noteId: note.id),
+                        onDelete: {
+                            Task { await viewModel.removeCustomNote(noteId: note.id) }
+                        }
+                    )
                 }
             }
 
@@ -351,11 +343,33 @@ struct FittingRoomView: View {
         .fixedSize(horizontal: true, vertical: true)
     }
 
-    private func swapContext(from oldKey: String?, to newKey: String) {
-        if let oldKey = oldKey {
-            customNotesByContext[oldKey] = customNotes
-        }
-        customNotes = customNotesByContext[newKey] ?? [CustomNoteDraft()]
+    private func customTitleBinding(noteId: UUID) -> Binding<String> {
+        Binding(
+            get: {
+                guard let note = viewModel.customNotes().first(where: { $0.id == noteId }) else { return "" }
+                return FittingConstants.displayTitle(forPersistedArea: note.area)
+            },
+            set: { newTitle in
+                viewModel.error = nil
+                let body = viewModel.customNotes().first(where: { $0.id == noteId })?.note ?? ""
+                viewModel.applyCustomNoteDraft(noteId: noteId, title: newTitle, note: body)
+            }
+        )
+    }
+
+    private func customNoteBinding(noteId: UUID) -> Binding<String> {
+        Binding(
+            get: {
+                viewModel.customNotes().first(where: { $0.id == noteId })?.note ?? ""
+            },
+            set: { newText in
+                viewModel.error = nil
+                let title = viewModel.customNotes()
+                    .first(where: { $0.id == noteId })
+                    .map { FittingConstants.displayTitle(forPersistedArea: $0.area) } ?? ""
+                viewModel.applyCustomNoteDraft(noteId: noteId, title: title, note: newText)
+            }
+        )
     }
 
     private func predefinedNoteBinding(area: String) -> Binding<String> {

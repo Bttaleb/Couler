@@ -304,6 +304,7 @@ final class DatabaseService: Sendable {
         let patch = FitNoteRowPatch(
             note: fitNote.note,
             status: fitNote.status.rawValue,
+            area: fitNote.area,
             updatedAt: fitNote.updatedAt
         )
         try await supabase.from("fit_notes")
@@ -441,11 +442,13 @@ final class DatabaseService: Sendable {
 private struct FitNoteRowPatch: Encodable {
     let note: String
     let status: String
+    let area: String
     let updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
         case note
         case status
+        case area
         case updatedAt = "updated_at"
     }
 }

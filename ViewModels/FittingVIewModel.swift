@@ -277,14 +277,23 @@ final class FittingViewModel {
     private func syncNotesCache(for garmentId: UUID) {
         let rows = fitNotes.filter { $0.garmentId == garmentId }
         guard !rows.isEmpty else { return }
-        notesByGarmentId[garmentId] = mergeNotesByArea(
-            (notesByGarmentId[garmentId] ?? []) + rows
-        )
+        var cached = notesByGarmentId[garmentId] ?? []
+        let liveIds = Set(rows.map(\.id))
+        cached.removeAll { liveIds.contains($0.id) }
+        notesByGarmentId[garmentId] = mergeNotesByArea(cached + rows)
     }
 
     private func mergeNotesByArea(_ notes: [FitNote]) -> [FitNote] {
-        var latestByArea: [String: FitNote] = [:]
+        var latestById: [UUID: FitNote] = [:]
         for note in notes {
+            if let existing = latestById[note.id] {
+                latestById[note.id] = note.updatedAt > existing.updatedAt ? note : existing
+            } else {
+                latestById[note.id] = note
+            }
+        }
+        var latestByArea: [String: FitNote] = [:]
+        for note in latestById.values {
             if let existing = latestByArea[note.area] {
                 latestByArea[note.area] = note.updatedAt > existing.updatedAt ? note : existing
             } else {
@@ -298,26 +307,24 @@ final class FittingViewModel {
 
     /// Local unsynced drafts win over server rows until insert succeeds.
     private func mergeNotesPreservingUnsynced(server: [FitNote], local: [FitNote]) -> [FitNote] {
-        var byArea = Dictionary(uniqueKeysWithValues: server.map { ($0.area, $0) })
+        var byId = Dictionary(uniqueKeysWithValues: server.map { ($0.id, $0) })
         for note in local {
             if unsyncedPredefinedNoteIds.contains(note.id) {
-                byArea[note.area] = note
-            } else if let existing = byArea[note.area] {
-                byArea[note.area] = note.updatedAt > existing.updatedAt ? note : existing
+                byId[note.id] = note
+            } else if let existing = byId[note.id] {
+                byId[note.id] = note.updatedAt > existing.updatedAt ? note : existing
             } else {
-                byArea[note.area] = note
+                byId[note.id] = note
             }
         }
-        return byArea.values.sorted {
-            ($0.updatedAt, $0.createdAt) > ($1.updatedAt, $1.createdAt)
-        }
+        return mergeNotesByArea(Array(byId.values))
     }
 
     private func replaceNoteInCache(_ note: FitNote, replacingId: UUID? = nil) {
         var list = notesByGarmentId[note.garmentId] ?? []
-        if let replacingId, let idx = list.firstIndex(where: { $0.id == replacingId }) {
-            list[idx] = note
-        } else if let idx = list.firstIndex(where: { $0.area == note.area && $0.garmentId == note.garmentId }) {
+        let dropId = replacingId ?? note.id
+        list.removeAll { $0.id == dropId }
+        if let idx = list.firstIndex(where: { $0.area == note.area && $0.garmentId == note.garmentId }) {
             list[idx] = note
         } else {
             list.insert(note, at: 0)
@@ -386,7 +393,7 @@ final class FittingViewModel {
         await flushPendingPredefinedFitNotes(for: gid)
     }
 
-    func flushPendingPredefinedFitNotes(for garmentId: UUID) async {
+    private func flushPendingFitNotes(for garmentId: UUID) async {
         if isPreview {
             cancelAllPredefinedDebouncers()
             return
@@ -394,9 +401,17 @@ final class FittingViewModel {
         cancelAllPredefinedDebouncers()
         syncNotesCache(for: garmentId)
         let rows = notesByGarmentId[garmentId] ?? fitNotes.filter { $0.garmentId == garmentId }
-        for area in Set(rows.map(\.area)).sorted() {
-            await persistPredefinedFitNote(area: area, garmentId: garmentId)
+        for row in rows {
+            if FittingConstants.isPredefinedPersistedArea(row.area) {
+                await persistPredefinedFitNote(area: row.area, garmentId: garmentId)
+            } else {
+                await persistCustomFitNote(noteId: row.id, garmentId: garmentId)
+            }
         }
+    }
+
+    func flushPendingPredefinedFitNotes(for garmentId: UUID) async {
+        await flushPendingFitNotes(for: garmentId)
     }
 
     private func flushAllNotesInCache() async {
@@ -408,7 +423,7 @@ final class FittingViewModel {
             garmentIds.insert(activeGarmentId)
         }
         for garmentId in garmentIds.sorted(by: { $0.uuidString < $1.uuidString }) {
-            await flushPendingPredefinedFitNotes(for: garmentId)
+            await flushPendingFitNotes(for: garmentId)
         }
     }
 
@@ -431,6 +446,8 @@ final class FittingViewModel {
     private func cancelAllPredefinedDebouncers() {
         predefinedDebouncers.values.forEach { $0.cancel() }
         predefinedDebouncers.removeAll()
+        customDebouncers.values.forEach { $0.cancel() }
+        customDebouncers.removeAll()
     }
 
     private func pruneStaleUnsyncedIds() {
@@ -487,6 +504,161 @@ final class FittingViewModel {
             error = nil
         } catch {
             reportPersistError(error, context: "persist note \(area)")
+        }
+    }
+
+    // MARK: - Custom notes
+
+    func customNotes(for garmentId: UUID? = nil) -> [FitNote] {
+        let gid = garmentId ?? activeGarmentId
+        guard let gid else { return [] }
+        let cached = notesByGarmentId[gid] ?? []
+        let activeRows = gid == activeGarmentId
+            ? fitNotes.filter { $0.garmentId == gid }
+            : []
+        return mergeNotesByArea(cached + activeRows)
+            .filter { !FittingConstants.isPredefinedPersistedArea($0.area) }
+            .filter { note in
+                !note.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    || unsyncedPredefinedNoteIds.contains(note.id)
+            }
+    }
+
+    func addCustomNote() {
+        guard let lookId = activeLookId, let garmentId = activeGarmentId else { return }
+        let hasEmptyDraft = customNotes(for: garmentId).contains { note in
+            unsyncedPredefinedNoteIds.contains(note.id)
+                && note.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        guard !hasEmptyDraft else { return }
+        let id = UUID()
+        let now = Date()
+        let row = FitNote(
+            id: id,
+            lookId: lookId,
+            garmentId: garmentId,
+            area: FittingConstants.internalCustomArea(id: id),
+            note: "",
+            status: .pending,
+            createdBy: nil,
+            createdAt: now,
+            updatedAt: now
+        )
+        unsyncedPredefinedNoteIds.insert(id)
+        fitNotes.insert(row, at: 0)
+        syncNotesCache(for: garmentId)
+    }
+
+    func applyCustomNoteDraft(noteId: UUID, title: String, note: String) {
+        guard activeGarmentId != nil else { return }
+        guard let idx = fitNotes.firstIndex(where: { $0.id == noteId }) else { return }
+        let garmentId = fitNotes[idx].garmentId
+        let clippedNote = Self.clippedNote(note)
+        let clippedTitle = String(title.prefix(FittingConstants.customTitleCharacterLimit))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        var newArea = fitNotes[idx].area
+        if !clippedTitle.isEmpty {
+            newArea = clippedTitle
+        }
+        if FittingConstants.isPredefinedPersistedArea(newArea) {
+            error = "That title is reserved for a standard note field."
+            return
+        }
+
+        fitNotes[idx].note = clippedNote
+        fitNotes[idx].area = newArea
+        fitNotes[idx].updatedAt = Date()
+        syncNotesCache(for: garmentId)
+        error = nil
+
+        guard !isPreview else { return }
+        let bodyNonEmpty = !clippedNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if bodyNonEmpty || !unsyncedPredefinedNoteIds.contains(noteId) {
+            scheduleCustomFitNotePersist(noteId: noteId, garmentId: garmentId)
+        }
+    }
+
+    func removeCustomNote(noteId: UUID) async {
+        customDebouncers[noteId]?.cancel()
+        customDebouncers.removeValue(forKey: noteId)
+        guard let idx = fitNotes.firstIndex(where: { $0.id == noteId }) else { return }
+        let note = fitNotes[idx]
+        let wasUnsynced = unsyncedPredefinedNoteIds.contains(noteId)
+        unsyncedPredefinedNoteIds.remove(noteId)
+        fitNotes.remove(at: idx)
+        notesByGarmentId[note.garmentId] = notesByGarmentId[note.garmentId]?.filter { $0.id != noteId }
+        guard !isPreview, !wasUnsynced else { return }
+        do {
+            try await DatabaseService.shared.deleteFitNote(id: note.id)
+        } catch {
+            reportPersistError(error, context: "delete custom note")
+        }
+    }
+
+    private var customDebouncers: [UUID: Task<Void, Never>] = [:]
+
+    private func scheduleCustomFitNotePersist(noteId: UUID, garmentId: UUID) {
+        customDebouncers[noteId]?.cancel()
+        customDebouncers[noteId] = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(FittingConstants.notePersistDebounceMs))
+            guard !Task.isCancelled else { return }
+            await persistCustomFitNote(noteId: noteId, garmentId: garmentId)
+            customDebouncers.removeValue(forKey: noteId)
+        }
+    }
+
+    private func persistCustomFitNote(noteId: UUID, garmentId: UUID) async {
+        guard !isPreview else { return }
+        guard var draft = (notesByGarmentId[garmentId] ?? fitNotes).first(where: { $0.id == noteId }) else { return }
+
+        let bodyEmpty = draft.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if bodyEmpty {
+            return
+        }
+
+        var area = draft.area
+        if FittingConstants.isInternalCustomArea(area) {
+            area = FittingConstants.defaultCustomNoteTitle
+        }
+        if FittingConstants.isPredefinedPersistedArea(area) { return }
+
+        let duplicate = (notesByGarmentId[garmentId] ?? []).contains {
+            $0.id != noteId && $0.area == area
+        }
+        if duplicate {
+            error = "A note with this title already exists for this garment."
+            return
+        }
+
+        draft.area = area
+        replaceNoteInCache(draft, replacingId: noteId)
+
+        let lookId = draft.lookId
+        let updatedAt = Date()
+        let createdBy = draft.createdBy ?? currentUserId
+        let wasUnsynced = unsyncedPredefinedNoteIds.contains(noteId)
+
+        do {
+            if wasUnsynced {
+                let saved = try await DatabaseService.shared.saveFitNote(
+                    lookId: lookId,
+                    garmentId: garmentId,
+                    area: area,
+                    note: draft.note,
+                    status: draft.status,
+                    createdBy: createdBy,
+                    updatedAt: updatedAt
+                )
+                unsyncedPredefinedNoteIds.remove(noteId)
+                replaceNoteInCache(saved, replacingId: noteId)
+            } else {
+                try await DatabaseService.shared.updateFitNote(draft)
+                replaceNoteInCache(draft)
+            }
+            error = nil
+        } catch {
+            reportPersistError(error, context: "persist custom note")
         }
     }
 
