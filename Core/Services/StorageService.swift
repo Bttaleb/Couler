@@ -121,6 +121,31 @@ final class StorageService: Sendable {
         return u
     }
 
+    /// Returns a URL suitable for fetching a fitting photo (private bucket; path in ``Media/caption``).
+    func displayURL(forFittingMedia media: Media) async throws -> URL {
+        let path = media.caption?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !path.isEmpty {
+            return try await getURL(bucket: .fittingPhotos, path: path)
+        }
+        guard let u = URL(string: media.url) else {
+            throw StorageServiceError.invalidMediaURL
+        }
+        return u
+    }
+
+    /// Refreshes signed/public URLs for carousel display after fetch.
+    func resolveDisplayURL(for media: Media) async throws -> URL {
+        switch media.type {
+        case .sketch:
+            return try await displayURL(forSketchMedia: media)
+        case .photo, .video:
+            return try await displayURL(forFittingMedia: media)
+        case .moodboard:
+            if let u = URL(string: media.url) { return u }
+            throw StorageServiceError.invalidMediaURL
+        }
+    }
+
     enum StorageServiceError: Error {
         case invalidMediaURL
     }
