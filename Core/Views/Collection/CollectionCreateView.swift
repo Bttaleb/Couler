@@ -108,6 +108,7 @@ struct CollectionCreateView: View {
                 name: name,
                 season: season.isEmpty ? nil : season,
                 designerName: designerName.isEmpty ? nil : designerName,
+                coverColorHex: selectedColor.toARGBHexString(),
                 userId: uid
             )
             isSaving = false

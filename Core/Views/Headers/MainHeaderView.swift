@@ -8,114 +8,126 @@
 import SwiftUI
 
 struct MainHeaderView: View {
-    @AppStorage("season name") public var seasonName: String = ""
+    /// Shown trailing in the pipeline header — pass `Collection.season` or a fallback label.
+    let seasonDisplay: String
     let steps = ["Story", "Design", "Fabrics", "Fitting", "Approval"]
-    let textLimit = 30
+
     @Binding var currentStep: Int
-    
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        ZStack {
-            Color.white
-                .edgesIgnoringSafeArea(.top)
-                .frame(height: 80)
-                .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 3)
-            
-            HStack (alignment: .center, spacing: 20) {
-                NavigationStack {
-                    HStack (alignment: .center) {
-                        // LOGO
-                        VStack (alignment: .leading, spacing: -4) {
-                            Text("COU")
-                            Text("LER")
-                                .tracking(4)
-                        } // vstack ending brace
-                        .font(.system(size: 24, weight: .bold, design: .default).width(.expanded))
-                        .frame(width: 85, alignment: .leading)
-                        
-                        // STEPPER
-                        HStack {
-                            ForEach(0..<steps.count - 1, id: \.self) { index in
-                                if index == 0 {
-                                    Spacer()
-                                        .frame(width: 70)
-                                } // if statement ending brace
-                            } // for each ending brace
-                        } // hstack ending brace
-                        .padding(.top, -25)
-                        
-                        HStack (spacing: 0) {
-                            ForEach(0..<steps.count, id: \.self) { index in
-                                StepIndicatorView(
-                                    title: steps[index],
-                                    isCurrent: index == currentStep,
-                                    isCompleted: index < currentStep
-                                ) // step indicator view ending parenthesis
-                                .zIndex(1)
-                                .onTapGesture {
-                                    withAnimation(.spring()) {
-                                        currentStep = index
-                                    } // with animation ending brace
-                                } // on tap gesture ending brace
-                                
-                                if index < steps.count - 1 {
-                                    ConnectorLine(isCompleted: index < currentStep)
-                                        .zIndex(0)
-                                } // if statement ending brace
-                            } // for each ending brace
-                        } // hstack ending brace
-                        .frame(maxWidth: .infinity)
-                        
-                        Text(seasonName)
-                            .font(.system(size: 18))
-                            .tracking(1)
-                            .frame(width: 160, alignment: .trailing)
-                            .foregroundStyle(.gray)
-                    } // hstack ending brace
-                    .padding(.horizontal, 20)
-                    .background(Color.white.edgesIgnoringSafeArea(.top))
-                } // navstack ending brace
-                .navigationBarBackButtonHidden()
-            } // hstack ending brace
-        } // zstack ending brace
-    } // var body ending brace
-    
-    struct StepIndicatorView: View {
-        let title: String
-        let isCurrent: Bool
-        let isCompleted: Bool
+        GeometryReader { geo in
+            let usable = geo.size.width
+            /// Wide enough for five stages on iPad; grows with screen but leaves room for wordmark + season.
+            let stepperWidth = min(min(max(usable * 0.58, 300), usable - 168), 720)
 
-        var body: some View {
-            VStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 13)
-                    .fill(isCompleted || isCurrent ? Color.primary : Color.gray)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 25)
-                    .scaleEffect(isCurrent ? 1.2 : 1.0)
-                
-                Text(title)
-                    .font(.system(size: 15, weight: isCurrent ? .bold : .regular))
-                    .foregroundColor(isCurrent ? .primary : .gray)
-                    .lineLimit(1)
-            } // vstack ending brace
-            .frame(maxWidth: .infinity)
-        } // var body ending brace
-    } // step indicator struct ending brace
+            ZStack {
+                Color.white
+                    .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 3)
 
-    struct ConnectorLine: View {
-        let isCompleted: Bool
-        
-        var body: some View {
-            Rectangle()
-                .fill(isCompleted ? Color.primary : Color.gray)
-                .frame(height: 8)
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, 30)
-        } // var body ending brace
-    } // connector line struct ending brace
-} // struct ending brace
+                HStack(spacing: 12) {
+                    coulerLogo
 
+                    Spacer(minLength: 8)
+
+                    Text(seasonDisplay)
+                        .font(.system(size: 15, weight: .regular))
+                        .tracking(1)
+                        .foregroundStyle(Color.gray.opacity(0.82))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 156, alignment: .trailing)
+                }
+                .padding(.horizontal, 20)
+
+                // Centered independently of logo / season width (matches hi-fi mocks).
+                CenteredPipelineStepper(
+                    steps: steps,
+                    currentStep: $currentStep,
+                    layoutWidth: stepperWidth
+                )
+            }
+        }
+        .frame(height: 88)
+    }
+
+    private var coulerLogo: some View {
+        Button {
+            dismiss()
+        } label: {
+            CoulerWordmark(markSize: 22, couToLerSpacing: -4)
+                .frame(width: 78, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(WordmarkButtonStyle())
+        .accessibilityLabel("Back to collections")
+        .accessibilityHint("Returns to the collections list")
+    }
+}
+
+// MARK: - Centered stepper (no ScrollView)
+
+private struct CenteredPipelineStepper: View {
+    let steps: [String]
+    @Binding var currentStep: Int
+    let layoutWidth: CGFloat
+
+    private let pillHeight: CGFloat = 22
+    private let connectorHeight: CGFloat = 5
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 0) {
+            ForEach(steps.indices, id: \.self) { index in
+                stepColumn(index)
+
+                if index < steps.count - 1 {
+                    connector(isCompleted: index < currentStep)
+                }
+            }
+        }
+        .frame(width: layoutWidth)
+    }
+
+    private func stepColumn(_ index: Int) -> some View {
+        let isCurrent = index == currentStep
+        let isPast = index < currentStep
+        let labelWeight: Font.Weight = isCurrent ? .semibold : .medium
+
+        return VStack(spacing: 10) {
+            Capsule()
+                .fill(isPast || isCurrent ? Color.black : Color(.systemGray4))
+                .frame(height: pillHeight)
+                .shadow(color: isCurrent ? Color.black.opacity(0.08) : .clear, radius: 2, y: 1)
+
+            Text(steps[index])
+                .font(.system(size: 13, weight: labelWeight))
+                .foregroundStyle(isCurrent ? Color.primary : Color.gray.opacity(0.92))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                currentStep = index
+            }
+        }
+    }
+
+    private func connector(isCompleted: Bool) -> some View {
+        Rectangle()
+            .fill(isCompleted ? Color.black : Color(.systemGray4))
+            .frame(height: connectorHeight)
+            .frame(width: 24)
+            .padding(.bottom, 24)
+    }
+}
 
 #Preview {
     @Previewable @State var currentStep = 0
-    MainHeaderView(seasonName: "", currentStep: $currentStep)
+    NavigationStack {
+        MainHeaderView(seasonDisplay: "FW26 Collection", currentStep: $currentStep)
+            .frame(height: 88)
+    }
 }

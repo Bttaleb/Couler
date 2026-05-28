@@ -101,6 +101,30 @@ final class StorageService: Sendable {
             .remove(paths: [path])
     }
 
+    /// Returns a URL suitable for fetching a sketch (e.g. ``AsyncImage``, ``URLSession``).
+    /// When ``Media/caption`` holds the sketches-bucket storage path (set on upload), builds a fresh signed URL.
+    func displayURL(forSketchMedia media: Media) async throws -> URL {
+        guard media.type == .sketch else {
+            guard let u = URL(string: media.url) else {
+                throw StorageServiceError.invalidMediaURL
+            }
+            return u
+        }
+
+        let path = media.caption?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !path.isEmpty {
+            return try await getURL(bucket: .sketches, path: path)
+        }
+        guard let u = URL(string: media.url) else {
+            throw StorageServiceError.invalidMediaURL
+        }
+        return u
+    }
+
+    enum StorageServiceError: Error {
+        case invalidMediaURL
+    }
+
     // MARK: - Helpers
 
     /// Generates a unique storage path for an upload.

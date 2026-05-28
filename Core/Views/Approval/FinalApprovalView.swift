@@ -17,10 +17,11 @@ struct FinalApprovalView: View {
 
     var body: some View {
         ZStack {
-            AuthFormColors.page.ignoresSafeArea()
+            AuthFormColors.page
+                .ignoresSafeArea(edges: [.horizontal, .bottom])
 
-            VStack(spacing: 20) {
-                Spacer().frame(height: 64)
+            VStack(spacing: 16) {
+                Spacer().frame(height: 12)
                 // reserved for FittingProgressStepper
 
                 header
@@ -38,12 +39,10 @@ struct FinalApprovalView: View {
                     }
                     .padding(.horizontal, 24)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 bottomBar
             }
-        }
-        .task {
-            await viewModel.load()
         }
         .fullScreenCover(item: $selectedLook) { look in
             LookReviewSheet(look: look) {
@@ -65,9 +64,6 @@ struct FinalApprovalView: View {
                     .foregroundStyle(AuthFormColors.muted)
             }
             Spacer()
-            Text(collectionName)
-                .font(.subheadline)
-                .foregroundStyle(AuthFormColors.muted)
         }
         .padding(.horizontal, 24)
     }
@@ -84,7 +80,7 @@ struct FinalApprovalView: View {
             ForEach(viewModel.looks) { look in
                 LookReviewCard(
                     lookName: look.name,
-                    thumbnailURL: nil,  // TODO: senior coder — first sketch or photo for this look
+                    thumbnailURL: viewModel.lookThumbnailURLByLookId[look.id],
                     garmentCount: look.garment.count,
                     linkedFabricCount: linkedFabricCount(in: look),
                     status: statusFor(look: look),

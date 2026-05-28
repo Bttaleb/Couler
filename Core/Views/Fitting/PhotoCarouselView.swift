@@ -11,6 +11,11 @@ import SwiftUI
 struct PhotoCarouselView: View {
     let media: [Media]
     var localImages: [UIImage] = []
+    /// Fills the carousel chrome (cream / soft grey inside the fitting white studio card).
+    var surfaceBackground: Color = Color.white
+    var cornerRadius: CGFloat = 24
+    /// Hi-fi carousel shows placeholder pagination even before any uploads.
+    var showDotsWhenEmpty: Bool = false
     var onAddTapped: () -> Void = {}
 
     @State private var currentIndex: Int = 0
@@ -19,16 +24,22 @@ struct PhotoCarouselView: View {
     private var hasContent: Bool { totalCount > 0 }
 
     var body: some View {
-        Group {
-            if hasContent {
-                carousel
-            } else {
-                emptyState
+        VStack(spacing: 0) {
+            Group {
+                if hasContent {
+                    carousel
+                } else {
+                    emptyState
+                }
+            }
+
+            if !hasContent, showDotsWhenEmpty {
+                decorativePageDots
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(.white)
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(surfaceBackground)
         )
         .onChange(of: totalCount) { _, newCount in
             if currentIndex >= newCount && newCount > 0 {
@@ -40,31 +51,42 @@ struct PhotoCarouselView: View {
     private var emptyState: some View {
         Button(action: onAddTapped) {
             VStack(spacing: 18) {
-                Spacer()
+                Spacer(minLength: 16)
 
-                Image(systemName: "plus")
-                    .font(.title2)
-                    .foregroundStyle(AuthFormColors.muted)
-                    .frame(width: 56, height: 56)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(AuthFormColors.inputFill)
-                    )
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color(red: 0.93, green: 0.91, blue: 0.87))
+                    .frame(width: 112, height: 112)
+                    .overlay {
+                        Image(systemName: "plus")
+                            .font(.title)
+                            .foregroundStyle(AuthFormColors.muted)
+                    }
 
                 VStack(spacing: 4) {
                     Text("Photo / Video")
-                        .font(.subheadline)
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AuthFormColors.ink)
                     Text("Tap to add fitting photos")
                         .font(.caption)
                         .foregroundStyle(AuthFormColors.muted)
                 }
 
-                Spacer()
+                Spacer(minLength: 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain)
+    }
+
+    private var decorativePageDots: some View {
+        HStack(spacing: 8) {
+            ForEach(0 ..< 3, id: \.self) { _ in
+                Circle()
+                    .fill(AuthFormColors.muted.opacity(0.3))
+                    .frame(width: 6, height: 6)
+            }
+        }
+        .padding(.bottom, 16)
     }
 
 

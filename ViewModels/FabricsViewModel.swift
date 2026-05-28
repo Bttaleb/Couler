@@ -31,6 +31,7 @@ final class FabricsViewModel {
                 await insertDefaultFabricsIfNeeded(for: userId)
             }
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
@@ -98,6 +99,15 @@ final class FabricsViewModel {
     func updateFabric(fabric: Fabric) async {
         do {
             try await DatabaseService.shared.updateFabric(fabric)
+            await loadFabric()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    func updateFabricSwatch(id: UUID, hex: String?) async {
+        do {
+            try await DatabaseService.shared.updateFabricSwatchColor(id: id, hex: hex)
             await loadFabric()
         } catch {
             self.error = error.localizedDescription

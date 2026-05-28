@@ -3,50 +3,69 @@ import SwiftUI
 
 struct CollectionListView: View {
     @State private var shouldPresentSheet = false
-    @State private var navigateToStory = false
+    @State private var isProfileOverlayPresented = false
+    /// Programmatic pipeline push (replaces `NavigationPath` + `Collection`, which can fail to resolve destinations on some OS versions).
+    @State private var pipelineCollection: Collection?
     @State private var viewModel = CollectionsViewModel()
-    @AppStorage("collection name") private var collectionName = ""
-    @AppStorage("designer name") private var designerName = ""
-    @AppStorage("season name") private var seasonName = ""
-
+    
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-
+    
+    private var horizontalContentPadding: CGFloat {
+        horizontalSizeClass == .compact ? 20 : 36
+    }
+    
+    private var collectionGridColumns: [GridItem] {
+        switch horizontalSizeClass {
+        case .compact:
+            return [GridItem(.flexible(), spacing: 16)]
+        default:
+            return [
+                GridItem(.flexible(), spacing: 20),
+                GridItem(.flexible(), spacing: 20),
+            ]
+        }
+    }
+    
     var starredText = "Your most important\ncollections, always within reach"
     var collectionsText = "All your collections in one place.\nTap \"+\" to begin a new collection"
-
+    
     var body: some View {
         NavigationStack {
             ZStack {
                 Color("coulerCream")
                     .ignoresSafeArea()
-
-                VStack(spacing: 60) {
-                    SearchHeaderView()
-
+                
+                VStack(spacing: 0) {
+                    SearchHeaderView(
+                        searchText: $viewModel.searchText,
+                        isProfilePresented: $isProfileOverlayPresented
+                    )
+                    
+                    Spacer(minLength: 80)
+                    
                     ScrollView {
-                        VStack(spacing: 50) {
-
+                        VStack(alignment: .leading, spacing: 44) {
+                            
                             // STARRED SECTION
                             VStack(alignment: .leading, spacing: 25) {
                                 HStack {
                                     Text("Starred")
                                         .font(
                                             .system(size: 30, weight: .bold, design: .default)
-                                                .width(.expanded))
+                                            .width(.expanded))
                                     Image(systemName: "star.fill")
                                         .foregroundColor(.yellow)
                                         .font(.system(size: 28))
                                     Spacer()
                                 }
-
-
+                                
                                 VStack(spacing: 15) {
                                     Image("emptyFish")
                                         .resizable()
                                         .scaledToFit()
                                         .frame(maxHeight: 70)
-
+                                    
                                     Text(starredText)
                                         .multilineTextAlignment(.center)
                                         .foregroundStyle(.gray)
@@ -54,9 +73,11 @@ struct CollectionListView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                             }
-                            .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
-
-                            Spacer(minLength: 125)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, horizontalContentPadding)
+                            .padding(.top, 8)
+                            
+                            Spacer(minLength: 120)
 
                             // COLLECTION SECTION
                             VStack(alignment: .leading, spacing: 25) {
@@ -64,10 +85,10 @@ struct CollectionListView: View {
                                     Text("Collections")
                                         .font(
                                             .system(size: 30, weight: .bold, design: .default)
-                                                .width(.expanded))
-
+                                            .width(.expanded))
+                                    
                                     Spacer()  // Pushes button to right
-
+                                    
                                     Button {
                                         withAnimation(.spring()) {
                                             shouldPresentSheet = true
@@ -78,7 +99,7 @@ struct CollectionListView: View {
                                             .tint(.black)
                                     }
                                 }
-
+                                
                                 if viewModel.isLoading {
                                     ProgressView()
                                         .frame(maxWidth: .infinity)
@@ -88,7 +109,7 @@ struct CollectionListView: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(maxHeight: 70)
-
+                                        
                                         Text(collectionsText)
                                             .multilineTextAlignment(.center)
                                             .foregroundStyle(.gray)
@@ -96,69 +117,105 @@ struct CollectionListView: View {
                                     }
                                     .frame(maxWidth: .infinity)
                                 } else {
-                                    LazyVGrid(
-                                        columns: [GridItem(.adaptive(minimum: 220), spacing: 20)],
-                                        spacing: 20
-                                    ) {
-                                        ForEach(viewModel.collections, id: \.id) { collection in
-                                            CollectionCardView(collection: collection)
+                                    LazyVGrid(columns: collectionGridColumns, spacing: 20) {
+                                        ForEach(viewModel.filteredCollections, id: \.id) { collection in
+                                            Button {
+                                                pipelineCollection = collection
+                                            } label: {
+                                                CollectionCardView(collection: collection)
+                                            }
+                                            .buttonStyle(.plain)
                                         }
                                     }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                             }
-                            .padding(.horizontal, horizontalSizeClass == .compact ? 30 : 60)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, horizontalContentPadding)
+                            .padding(.bottom, 32)
                         }
-                        .padding(.vertical, 40)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .scrollIndicators(.visible)
                 }
-                .blur(radius: shouldPresentSheet ? 5 : 0)
-
+                .blur(radius: shouldPresentSheet || isProfileOverlayPresented ? 5 : 0)
+                
                 // --- RESPONSIVE OVERLAY ---
                 if shouldPresentSheet {
                     Color.black.opacity(0.3)
                         .ignoresSafeArea()
                         .onTapGesture { shouldPresentSheet = false }
-                    NewCollectionView(
-                        isPresented: $shouldPresentSheet,
-                        onBegin: {
-                            Task {
-                                guard let userId = authManager.currentUserId else { return }
-                                let name = collectionName.trimmingCharacters(in: .whitespacesAndNewlines)
-                                guard !name.isEmpty else { return }
-                                _ = await viewModel.createCollection(
-                                    name: name,
-                                    season: seasonName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                        ? nil : seasonName.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    designerName: designerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                        ? nil : designerName.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    userId: userId
-                                )
-                                await MainActor.run {
-                                    shouldPresentSheet = false
-                                    navigateToStory = true
+
+                    GeometryReader { geo in
+                        let gutter = horizontalContentPadding + 24
+                        let cardWidth = min(geo.size.width - gutter * 2, 720)
+                        ZStack {
+                            NewCollectionView(
+                                isPresented: $shouldPresentSheet,
+                                onBegin: { name, season, designer, color in
+                                    Task {
+                                        guard let userId = authManager.currentUserId else { return }
+                                        let narrative = designer.isEmpty ? nil : designer
+                                        let seasonOpt = season.isEmpty ? nil : season
+                                        let color = color.isEmpty ? nil : color
+                                        if let created = await viewModel.createCollection(
+                                            name: name,
+                                            season: seasonOpt,
+                                            designerName: designer,
+                                            coverColorHex: color,
+                                            userId: userId
+                                        ) {
+                                            await MainActor.run {
+                                                shouldPresentSheet = false
+                                                pipelineCollection = created
+                                            }
+                                        }
+                                    }
                                 }
-                            }
-                        },
-                        collectionName: "",
-                        designerName: "",
-                        seasonName: ""
-                    )
-                    .frame(maxWidth: 900)
-                    .frame(height: 550)
-                    .background(Color.white)
-                    .cornerRadius(24)
-                    .shadow(color: .black.opacity(0.2), radius: 20)
-                    .padding(.horizontal, 30)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                            )
+                            .frame(width: cardWidth)
+                            .frame(maxHeight: geo.size.height - 40)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(Color.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .shadow(color: .black.opacity(0.18), radius: 24, x: 0, y: 12)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     .zIndex(1)
+                }
+
+                if isProfileOverlayPresented {
+                    Color.black.opacity(0.35)
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.38, dampingFraction: 0.92)) {
+                                isProfileOverlayPresented = false
+                            }
+                        }
+
+                    GeometryReader { geo in
+                        let maxCard = horizontalSizeClass == .regular ? 480.0 : 420.0
+                        let sideGutter = horizontalContentPadding + 8
+                        ZStack {
+                            ProfileOverlayView(isPresented: $isProfileOverlayPresented)
+                                .frame(maxWidth: min(geo.size.width - sideGutter * 2, maxCard))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .zIndex(2)
                 }
             }
             .task {
                 viewModel.userId = authManager.currentUserId
                 await viewModel.loadCollections()
             }
-            .navigationDestination(isPresented: $navigateToStory) {
-                StoryView()
+            .navigationDestination(item: $pipelineCollection) { collection in
+                CollectionFlowView(collection: collection)
             }
         }
     }

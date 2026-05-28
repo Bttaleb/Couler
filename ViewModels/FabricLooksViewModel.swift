@@ -19,7 +19,7 @@ import Foundation
 
 struct FabricLookRow: Identifiable, Hashable, Sendable {
     let look: Look               // the underlying look (id, name, etc.)
-    let thumbnailURL: String?    // first .sketch media for this look, if any
+    let thumbnailURL: String?    // Latest `.sketch` media for this look (resolved URL when path is stored in `caption`)
     let garmentCount: Int        // total garments on this look
     let linkedCount: Int         // how many of those have ≥1 fabric link
     
@@ -51,13 +51,20 @@ final class FabricLooksViewModel {
             }
             self.rows = built
         } catch {
+            guard error.shouldPresentToUser else { return }
             self.error = error.localizedDescription
         }
     }
 
     private func row(for look: Look) async throws -> FabricLookRow {
         let media = try await DatabaseService.shared.fetchMedia(forLook: look.id)
-        let sketchURL = media.first(where: { $0.type == .sketch })?.url
+        let sketchCandidates = media.filter { $0.type == .sketch }.sorted { $0.sortOrder < $1.sortOrder }
+        let sketchURL: String?
+        if let sketch = sketchCandidates.last {
+            sketchURL = try? await StorageService.shared.displayURL(forSketchMedia: sketch).absoluteString
+        } else {
+            sketchURL = nil
+        }
 
         let garments = try await DatabaseService.shared.fetchGarments(forLook: look.id)
         

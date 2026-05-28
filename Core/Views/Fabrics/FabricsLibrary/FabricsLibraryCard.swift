@@ -32,11 +32,11 @@ struct FabricsLibraryCard: View {
                 .frame(minHeight: 120, maxHeight: 280)
             }
         }
-        .padding(16)
+        .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(Color.white)
-                .shadow(color: .black.opacity(0.08), radius: 6, x: 0, y: 2)
+                .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 3)
         )
     }
 
@@ -59,7 +59,7 @@ struct FabricsLibraryCard: View {
                     .font(.body.weight(.medium))
                     .foregroundStyle(AuthFormColors.ink)
                     .padding(10)
-                    .background(Circle().stroke(AuthFormColors.secondaryStroke, lineWidth: 1))
+                    .background(Circle().strokeBorder(AuthFormColors.secondaryStroke, lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Open full fabric library")

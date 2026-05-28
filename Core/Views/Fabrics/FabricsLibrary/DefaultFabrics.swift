@@ -22,5 +22,8 @@ enum DefaultFabrics {
     static let definitions: [Definition] = [
         Definition(name: "Harris Tweed", material: "Wool", weight: .heavy, notes: nil),
         Definition(name: "Silk Charmeuse", material: "Silk", weight: .light, notes: nil),
+        
+
+
     ]
 }

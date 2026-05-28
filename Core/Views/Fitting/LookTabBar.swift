@@ -17,12 +17,12 @@ struct LookTabBar: View {
     
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing:10) {
+            HStack(spacing: 10) {
                 ForEach(looks) { look in
                     LookTab(
-                        title:look.name,
+                        title: look.name,
                         isActive: look.id == activeLookId,
-                        action: { onSelect(look)}
+                        action: { onSelect(look) }
                     )
                 }
                 .padding(.horizontal, 2)
@@ -41,8 +41,8 @@ struct LookTabBar: View {
                 Text(title)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(isActive ? .white : AuthFormColors.ink)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 10)
                     .background(
                         Capsule()
                             .fill(isActive ? AuthFormColors.ink : AuthFormColors.inputFill)

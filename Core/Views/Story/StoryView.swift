@@ -7,24 +7,25 @@
 
 import SwiftUI
 
+/// Preview / legacy shell — production navigation uses ``CollectionFlowView`` from the collection list.
 struct StoryView: View {
-    @State private var currentStep: Int = 0
-
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.coulerCream
-                    .ignoresSafeArea()
-                VStack {
-                    MainHeaderView(seasonName: "", currentStep: $currentStep)
-                    MoodboardView(currentStep: $currentStep)
-                } // vstack ending brace
-            } // zstack ending brace
-        } // nav stack ending brace
-    } // var body ending brace
-} // main struct ending brace
-   
+            CollectionFlowView(
+                collection: Collection(
+                    id: UUID(),
+                    teamId: nil,
+                    userId: UUID(),
+                    name: "Preview Collection",
+                    season: "FW26",
+                    narrative: nil
+                )
+            )
+        }
+    }
+}
+
 #Preview {
-    @Previewable @State var currentStep = 0
     StoryView()
+        .environment(AuthManager(service: SupabaseAuthService()))
 }

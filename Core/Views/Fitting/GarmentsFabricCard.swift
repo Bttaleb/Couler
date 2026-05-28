@@ -31,9 +31,9 @@ struct GarmentsFabricCard: View {
             Spacer(minLength: 0)
             
             Button(action: onchangetapped) {
-                Text("")
-                    .font(.caption)
-                    .foregroundStyle(AuthFormColors.muted)
+                Text("Change")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(AuthFormColors.ink)
             }
             .buttonStyle(.plain)
         }

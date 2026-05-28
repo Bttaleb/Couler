@@ -35,23 +35,24 @@ struct FabricLooksListView: View {
                             .font(.caption.weight(.bold))
                             .tracking(2)
                             .foregroundStyle(.coulerGray)
+                            .textCase(nil)
                             .padding(.leading, 4)
-                            .padding(.bottom, 6)
-                            .padding(.top,1)
+                            .padding(.bottom, 8)
+                            .padding(.top, 4)
                     }
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                .padding(.top, -5)
+                .padding(.top, 4)
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: FabricRailPalette.cardRadius)
+            RoundedRectangle(cornerRadius: FabricRailPalette.cardRadius, style: .continuous)
                 .fill(FabricRailPalette.card)
-                .shadow(color: Color.black.opacity(0.25), radius: 2, x: 0, y: 4)
+                .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 3)
         )
-        .padding(8)
-        .frame(maxWidth: 220, maxHeight: .infinity, alignment: .topLeading)
+        .padding(6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task {
             await viewModel.load()
             if selectedLookId == nil {
@@ -72,18 +73,20 @@ struct FabricLooksListView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("FABRIC\nSELECTION")
-                .font(.system(.title3, design: .default).weight(.bold))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Fabric Selection")
+                .font(.title2.weight(.bold))
                 .fontWidth(.expanded)
                 .foregroundStyle(FabricRailPalette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Select a look below to begin linking fabrics to each garment")
-                .font(.caption).fontWeight(.light)
+                .font(.caption)
+                .fontWeight(.light)
                 .foregroundStyle(FabricRailPalette.ink.opacity(0.55))
         }
         .padding(.horizontal, 16)
-        .padding(.top, 20)
+        .padding(.top, 22)
+        .padding(.bottom, 4)
     }
 
     @ViewBuilder
@@ -111,12 +114,12 @@ private struct FabricLookRowView: View {
             HStack(spacing: 10) {
                 thumbnail
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(row.look.name)
-                        .font(.callout.weight(.medium))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(isSelected ? .white : FabricRailPalette.ink)
-                    Text("\(row.garmentCount) garments · \(row.linkedCount) linked")
-                        .font(.system(size: 9, weight: .regular))
+                    Text(subtitle(for: row))
+                        .font(.caption2.weight(.medium))
                         .foregroundStyle(
                             isSelected
                                 ? Color.white.opacity(0.65)
@@ -126,11 +129,11 @@ private struct FabricLookRowView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(isSelected ? FabricRailPalette.rowActive : FabricRailPalette.rowIdle)
             )
         }
@@ -140,7 +143,7 @@ private struct FabricLookRowView: View {
     @ViewBuilder
     private var thumbnail: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 6)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(FabricRailPalette.thumbBackground)
 
             if let urlString = row.thumbnailURL, let url = URL(string: urlString) {
@@ -159,13 +162,22 @@ private struct FabricLookRowView: View {
                         EmptyView()
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             } else {
                 Image(systemName: "photo")
                     .foregroundStyle(FabricRailPalette.ink.opacity(0.3))
             }
         }
-        .frame(width: 42, height: 56)
+        .frame(width: 46, height: 60)
+    }
+
+    /// Summary line aligned with hi-fi (“3 garments · 1 linked fabric”).
+    private func subtitle(for row: FabricLookRow) -> String {
+        let g = row.garmentCount
+        let linked = row.linkedCount
+        let garmentWord = g == 1 ? "garment" : "garments"
+        let fabricWord = linked == 1 ? "fabric" : "fabrics"
+        return "\(g) \(garmentWord) · \(linked) linked \(fabricWord)"
     }
 }
 
@@ -179,7 +191,7 @@ private enum FabricRailPalette {
     static let ink = Color(red: 20 / 255, green: 18 / 255, blue: 18 / 255)
     static let thumbBackground = Color(red: 232 / 255, green: 225 / 255, blue: 210 / 255)
 
-    static let cardRadius: CGFloat = 16
+    static let cardRadius: CGFloat = 18
 }
 //EX
 #Preview("Rail · populated") {

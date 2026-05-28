@@ -15,21 +15,22 @@ struct GarmentsTabBar: View {
     
     
     var body: some View {
-        ScrollView (.horizontal, showsIndicators: false) {
+        ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-            ForEach(garments) { garment in
-                GarmentsTab(
-                    title: garment.name,
-                    isActive: garment.id == activeGarmentId,
-                    action: { onSelect(garment) }
+                ForEach(garments) { garment in
+                    GarmentsTab(
+                        title: garment.name,
+                        isActive: garment.id == activeGarmentId,
+                        action: { onSelect(garment) }
                     )
                 }
+                .padding(.horizontal, 2)
             }
         }
-        .padding(10)
+        .padding(.vertical, 2)
     }
 
-private struct GarmentsTab: View {
+    private struct GarmentsTab: View {
     let title: String
     let isActive: Bool
     let action: () -> Void
@@ -40,15 +41,15 @@ private struct GarmentsTab: View {
             Text(title)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(isActive ? .white : AuthFormColors.ink)
-                .padding(.horizontal, 28)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 10)
                 .background(
                     Capsule()
                         .fill(isActive ? AuthFormColors.ink : AuthFormColors.inputFill)
                 )
         }
         .buttonStyle(.plain)
-        }
+    }
     }
 }
 

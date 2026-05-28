@@ -27,6 +27,9 @@ struct CoulerHomeView: View {
                 .buttonStyle(WordmarkButtonStyle())
                 .accessibilityLabel("Log in")
                 .accessibilityHint("Opens the sign in screen")
+                
+                LoginHint()
+        
 
                 Spacer()
             }

@@ -13,6 +13,7 @@
 		5D880D6A2F7D76940008E49B /* Realtime in Frameworks */ = {isa = PBXBuildFile; productRef = 5D880D692F7D76940008E49B /* Realtime */; };
 		5D880D6C2F7D76940008E49B /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 5D880D6B2F7D76940008E49B /* Storage */; };
 		5D880D722F7DBEC70008E49B /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5D880D712F7DBEC70008E49B /* Supabase */; };
+		AEC0E8862FB227B100ADC186 /* wordMark.icon in Resources */ = {isa = PBXBuildFile; fileRef = AEC0E8852FB227B100ADC186 /* wordMark.icon */; };
 		B23472E62F9B9C9F006DEEEC /* Media.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B23472E52F9B9C9F006DEEEC /* Media.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -37,8 +38,19 @@
 		5D880CBF2F7D6FD90008E49B /* Couler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Couler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D880CCC2F7D6FDA0008E49B /* CoulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D880CD62F7D6FDA0008E49B /* CoulerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoulerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AEC0E8852FB227B100ADC186 /* wordMark.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = wordMark.icon; sourceTree = "<group>"; };
 		B23472E52F9B9C9F006DEEEC /* Media.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Media.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AEC0E8842FB2261A00ADC186 /* Exceptions for "Couler" folder in "Couler" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				wordMark.icon,
+			);
+			target = 5D880CBE2F7D6FD90008E49B /* Couler */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5D79A2D42F86956C00FBC6D2 /* Core */ = {
@@ -48,17 +60,23 @@
 		};
 		5D880CC12F7D6FD90008E49B /* Couler */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Couler;
+			exceptions = (
+				AEC0E8842FB2261A00ADC186 /* Exceptions for "Couler" folder in "Couler" target */,
+			);
+			name = Couler;
+			path = Atelier;
 			sourceTree = "<group>";
 		};
 		5D880CCF2F7D6FDA0008E49B /* CoulerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = CoulerTests;
+			name = CoulerTests;
+			path = AtelierTests;
 			sourceTree = "<group>";
 		};
 		5D880CD92F7D6FDA0008E49B /* CoulerUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = CoulerUITests;
+			name = CoulerUITests;
+			path = AtelierUITests;
 			sourceTree = "<group>";
 		};
 		5D880CE92F7D708D0008E49B /* Models */ = {
@@ -116,6 +134,7 @@
 				5D880CD92F7D6FDA0008E49B /* CoulerUITests */,
 				5D880D702F7DBEC70008E49B /* Frameworks */,
 				5D880CC02F7D6FD90008E49B /* Products */,
+				AEC0E8852FB227B100ADC186 /* wordMark.icon */,
 			);
 			sourceTree = "<group>";
 		};
@@ -268,6 +287,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AEC0E8862FB227B100ADC186 /* wordMark.icon in Resources */,
 				B23472E62F9B9C9F006DEEEC /* Media.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -450,66 +470,74 @@
 		5D880CE12F7D6FDA0008E49B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = wordMark;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = P9DZD6XZMR;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 7SN46P9U3W;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Couler;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-";
+				PRODUCT_BUNDLE_IDENTIFIER = name.nylaw.Couler;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Debug;
 		};
 		5D880CE22F7D6FDA0008E49B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = wordMark;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = P9DZD6XZMR;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 7SN46P9U3W;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Couler;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-";
+				PRODUCT_BUNDLE_IDENTIFIER = name.nylaw.Couler;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Release;
 		};

@@ -45,8 +45,8 @@ struct LooksListView: View {
                 .fill(DesignRailPalette.card)
                 .shadow(color: Color.black.opacity(0.25), radius: 2, x: 0, y: 4)
         )
-        .padding(8)
-        .frame(maxWidth: 220, maxHeight: .infinity, alignment: .topLeading)
+        .padding(6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task {
             await viewModel.loadLook()
             if selectedLookId == nil {
@@ -80,7 +80,7 @@ struct LooksListView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("SKETCHES\nAND DESIGNS")
-                .font(.system(.title3, design: .default).weight(.bold))
+                .font(.system(.headline, design: .default).weight(.bold))
                 .fontWidth(.expanded)
                 .foregroundStyle(DesignRailPalette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -166,7 +166,7 @@ struct LooksListView: View {
     }
 }
 
- struct LookRailRow: View {
+struct LookRailRow: View {
     let look: Look
     let isSelected: Bool
     let onTap: () -> Void
@@ -204,7 +204,7 @@ struct LooksListView: View {
     }
 }
 
-private enum DesignRailPalette {
+enum DesignRailPalette {
     static let page = Color(red: 243 / 255, green: 239 / 255, blue: 229 / 255)
     static let card = Color.white
     static let rowIdle = Color(red: 232 / 255, green: 225 / 255, blue: 210 / 255)

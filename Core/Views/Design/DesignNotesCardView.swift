@@ -53,6 +53,7 @@ struct DesignNotesCardView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
             }
+            .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
         }
         .padding(16)
         .background(

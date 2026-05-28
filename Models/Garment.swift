@@ -56,6 +56,25 @@ struct Garment: Codable, Identifiable, Hashable, Sendable {
         case approved
     }
 
+    /// Postgres `garments.type` is NOT NULL — use when inserting without an explicit picker value (e.g. Design presets).
+    static func inferredType(forDisplayName name: String) -> GarmentType {
+        switch name.trimmingCharacters(in: .whitespacesAndNewlines) {
+        case "Dress":
+            return .dress
+        case "Skirt", "Jeans", "Cargo", "Sweatpants", "Leggings", "Shorts":
+            return .bottom
+        default:
+            // Presets like Blazer, Sweater, Jacket, Blouse, Hoodie, T-shirt, Polo — unknown names default safely.
+            return .top
+        }
+    }
+
+    enum FittingStatus: String, Codable ,CaseIterable, Sendable {
+        case needsWork = "needs_work"
+        case pending
+        case approved
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case lookId = "look_id"
