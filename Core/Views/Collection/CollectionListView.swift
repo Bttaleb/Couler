@@ -5,6 +5,9 @@ struct CollectionListView: View {
     @State private var shouldPresentSheet = false
     @State private var navigateToStory = false
     @State private var viewModel = CollectionsViewModel()
+    @AppStorage("collection name") private var collectionName = ""
+    @AppStorage("designer name") private var designerName = ""
+    @AppStorage("season name") private var seasonName = ""
 
     @Environment(AuthManager.self) private var authManager
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
@@ -118,8 +121,23 @@ struct CollectionListView: View {
                     NewCollectionView(
                         isPresented: $shouldPresentSheet,
                         onBegin: {
-                            shouldPresentSheet = false
-                            navigateToStory = true
+                            Task {
+                                guard let userId = authManager.currentUserId else { return }
+                                let name = collectionName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard !name.isEmpty else { return }
+                                _ = await viewModel.createCollection(
+                                    name: name,
+                                    season: seasonName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        ? nil : seasonName.trimmingCharacters(in: .whitespacesAndNewlines),
+                                    designerName: designerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        ? nil : designerName.trimmingCharacters(in: .whitespacesAndNewlines),
+                                    userId: userId
+                                )
+                                await MainActor.run {
+                                    shouldPresentSheet = false
+                                    navigateToStory = true
+                                }
+                            }
                         },
                         collectionName: "",
                         designerName: "",

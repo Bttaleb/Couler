@@ -25,16 +25,21 @@ final class CollectionsViewModel {
         }
     }
 
-    func createCollection(name: String, season: String?, narrative: String?, userId: UUID) async {
+    @discardableResult
+    func createCollection(
+        name: String, season: String?, designerName: String?, userId: UUID
+    ) async -> Collection? {
         let newCollection = Collection(
-            id: UUID(), userId: userId, name: name, season: season, narrative: narrative)
+            id: UUID(), userId: userId, name: name, season: season, designerName: designerName)
         do {
-            _ = try await DatabaseService.shared.createCollection(newCollection)
+            let saved = try await DatabaseService.shared.createCollection(newCollection)
             print("DEBUG: Created collection '\(name)' for user \(userId)")
             await loadCollections()
+            return saved
         } catch {
             self.error = error.localizedDescription
             print("DEBUG: createCollection FAILED — \(error)")
+            return nil
         }
     }
 

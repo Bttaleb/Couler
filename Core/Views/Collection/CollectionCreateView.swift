@@ -9,7 +9,7 @@ struct CollectionCreateView: View {
 
     @State private var name = ""
     @State private var season = ""
-    @State private var narrative = ""
+    @State private var designerName = ""
     @State private var selectedColor: Color = .yellow
     @State private var isSaving = false
 
@@ -25,7 +25,7 @@ struct CollectionCreateView: View {
                 VStack(spacing: 28) {
                     field(label: "Collection Name", text: $name)
                     field(label: "Season", text: $season)
-                    field(label: "Designer Name / Brand", text: $narrative)
+                    field(label: "Designer Name / Brand", text: $designerName)
                     colorPickerSection
 
                     Divider().padding(.vertical, 8)
@@ -107,7 +107,7 @@ struct CollectionCreateView: View {
             await viewModel.createCollection(
                 name: name,
                 season: season.isEmpty ? nil : season,
-                narrative: narrative.isEmpty ? nil : narrative,
+                designerName: designerName.isEmpty ? nil : designerName,
                 userId: uid
             )
             isSaving = false
