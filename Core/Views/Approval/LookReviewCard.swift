@@ -33,6 +33,7 @@ struct LookReviewCard: View {
                 statusPill
             }
             .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(.white)
@@ -45,27 +46,33 @@ struct LookReviewCard: View {
         .buttonStyle(.plain)
     }
 
-    
     private var thumbnail: some View {
-        Group {
-            if let urlStr = thumbnailURL, let url = URL(string: urlStr) {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                    case .empty, .failure:
-                        placeholderTile
-                    @unknown default:
-                        placeholderTile
-                    }
-                }
-            } else {
-                placeholderTile
+        Color.clear
+            .aspectRatio(4 / 5, contentMode: .fit)
+            .overlay {
+                thumbnailImage
             }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var thumbnailImage: some View {
+        if let urlStr = thumbnailURL, let url = URL(string: urlStr) {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFill()
+                case .empty, .failure:
+                    placeholderTile
+                @unknown default:
+                    placeholderTile
+                }
+            }
+        } else {
+            placeholderTile
         }
-        .frame(maxWidth: .infinity, minHeight: 180)
-        .clipped()
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var placeholderTile: some View {
@@ -113,14 +120,16 @@ struct LookReviewCard: View {
 
 
 
-#Preview() {
+#Preview("Adaptive grid") {
     LazyVGrid(
-        columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())],
+        columns: [GridItem(.adaptive(minimum: 200, maximum: 240), spacing: 16)],
+        alignment: .leading,
         spacing: 16
     ) {
         LookReviewCard(lookName: "Look 01", thumbnailURL: nil, garmentCount: 3, linkedFabricCount: 3, status: .approved)
         LookReviewCard(lookName: "Look 02", thumbnailURL: nil, garmentCount: 5, linkedFabricCount: 2, status: .pending)
         LookReviewCard(lookName: "Look 03", thumbnailURL: nil, garmentCount: 4, linkedFabricCount: 4, status: .needsWork)
+        LookReviewCard(lookName: "Look 04", thumbnailURL: nil, garmentCount: 2, linkedFabricCount: 1, status: .approved)
     }
     .padding(20)
     .background(AuthFormColors.page)
