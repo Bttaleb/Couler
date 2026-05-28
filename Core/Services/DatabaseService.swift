@@ -110,6 +110,14 @@ final class DatabaseService: Sendable {
             .execute()
     }
 
+    func updateGarmentFittingStatus(id: UUID, status: Garment.FittingStatus) async throws {
+        let patch = GarmentFittingStatusPatch(fittingStatus: status.rawValue)
+        try await supabase.from("garments")
+            .update(patch)
+            .eq("id", value: id)
+            .execute()
+    }
+
     func deleteGarment(id: UUID) async throws {
         try await supabase.from("garments")
             .delete()
@@ -208,13 +216,79 @@ final class DatabaseService: Sendable {
 
     // MARK: - Fit Notes
 
+    func fetchFitNote(lookId: UUID, garmentId: UUID, area: String) async throws -> FitNote? {
+        let persisted = FittingConstants.persistedArea(forDisplay: area)
+        for candidate in Array(Set([persisted, area])) {
+            let rows: [FitNote] = try await supabase.from("fit_notes")
+                .select()
+                .eq("look_id", value: lookId)
+                .eq("garment_id", value: garmentId)
+                .eq("area", value: candidate)
+                .limit(1)
+                .execute()
+                .value
+            if var note = rows.first {
+                note.area = persisted
+                return note
+            }
+        }
+        return nil
+    }
+
     func fetchFitNotes(forLook lookId: UUID) async throws -> [FitNote] {
         try await supabase.from("fit_notes")
             .select()
             .eq("look_id", value: lookId)
+            // Legacy rows may have NULL garment_id; skip them so decode + RLS-backed saves stay reliable.
+            .not("garment_id", operator: .is, value: "null")
             .order("created_at", ascending: false)
             .execute()
             .value
+    }
+
+    /// Find existing row for ``(look_id, garment_id, area)`` and update, else insert.
+    /// Avoids PostgREST upsert — our partial unique index is not ON CONFLICT-compatible.
+    func saveFitNote(
+        lookId: UUID,
+        garmentId: UUID,
+        area: String,
+        note: String,
+        status: FitNote.FitStatus,
+        createdBy: UUID?,
+        updatedAt: Date
+    ) async throws -> FitNote {
+        if var existing = try await fetchFitNote(lookId: lookId, garmentId: garmentId, area: area) {
+            existing.note = note
+            existing.status = status
+            existing.updatedAt = updatedAt
+            try await updateFitNote(existing)
+            return existing
+        }
+
+        let row = FitNote(
+            id: UUID(),
+            lookId: lookId,
+            garmentId: garmentId,
+            area: area,
+            note: note,
+            status: status,
+            createdBy: createdBy,
+            createdAt: updatedAt,
+            updatedAt: updatedAt
+        )
+        do {
+            return try await createFitNote(row)
+        } catch {
+            // Concurrent insert from debounce + flush — update the row that won the race.
+            if var raced = try await fetchFitNote(lookId: lookId, garmentId: garmentId, area: area) {
+                raced.note = note
+                raced.status = status
+                raced.updatedAt = updatedAt
+                try await updateFitNote(raced)
+                return raced
+            }
+            throw error
+        }
     }
 
     func createFitNote(_ fitNote: FitNote) async throws -> FitNote {
@@ -227,8 +301,14 @@ final class DatabaseService: Sendable {
     }
 
     func updateFitNote(_ fitNote: FitNote) async throws {
+        let patch = FitNoteRowPatch(
+            note: fitNote.note,
+            status: fitNote.status.rawValue,
+            area: fitNote.area,
+            updatedAt: fitNote.updatedAt
+        )
         try await supabase.from("fit_notes")
-            .update(fitNote)
+            .update(patch)
             .eq("id", value: fitNote.id)
             .execute()
     }
@@ -356,6 +436,28 @@ final class DatabaseService: Sendable {
             .single()
             .execute()
             .value
+    }
+}
+
+private struct FitNoteRowPatch: Encodable {
+    let note: String
+    let status: String
+    let area: String
+    let updatedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case note
+        case status
+        case area
+        case updatedAt = "updated_at"
+    }
+}
+
+private struct GarmentFittingStatusPatch: Encodable {
+    let fittingStatus: String
+
+    enum CodingKeys: String, CodingKey {
+        case fittingStatus = "fitting_status"
     }
 }
 

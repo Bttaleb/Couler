@@ -13,7 +13,6 @@
 		5D880D6A2F7D76940008E49B /* Realtime in Frameworks */ = {isa = PBXBuildFile; productRef = 5D880D692F7D76940008E49B /* Realtime */; };
 		5D880D6C2F7D76940008E49B /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 5D880D6B2F7D76940008E49B /* Storage */; };
 		5D880D722F7DBEC70008E49B /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5D880D712F7DBEC70008E49B /* Supabase */; };
-		AEC0E8862FB227B100ADC186 /* wordMark.icon in Resources */ = {isa = PBXBuildFile; fileRef = AEC0E8852FB227B100ADC186 /* wordMark.icon */; };
 		B23472E62F9B9C9F006DEEEC /* Media.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B23472E52F9B9C9F006DEEEC /* Media.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -38,7 +37,6 @@
 		5D880CBF2F7D6FD90008E49B /* Couler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Couler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D880CCC2F7D6FDA0008E49B /* CoulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D880CD62F7D6FDA0008E49B /* CoulerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoulerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AEC0E8852FB227B100ADC186 /* wordMark.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = wordMark.icon; sourceTree = "<group>"; };
 		B23472E52F9B9C9F006DEEEC /* Media.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Media.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -134,7 +132,6 @@
 				5D880CD92F7D6FDA0008E49B /* CoulerUITests */,
 				5D880D702F7DBEC70008E49B /* Frameworks */,
 				5D880CC02F7D6FD90008E49B /* Products */,
-				AEC0E8852FB227B100ADC186 /* wordMark.icon */,
 			);
 			sourceTree = "<group>";
 		};
@@ -287,7 +284,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AEC0E8862FB227B100ADC186 /* wordMark.icon in Resources */,
 				B23472E62F9B9C9F006DEEEC /* Media.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -470,7 +466,7 @@
 		5D880CE12F7D6FDA0008E49B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = wordMark;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -507,7 +503,7 @@
 		5D880CE22F7D6FDA0008E49B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = wordMark;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;

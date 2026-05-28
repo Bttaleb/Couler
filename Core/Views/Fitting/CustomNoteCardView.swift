@@ -2,29 +2,36 @@
 //  CustomNoteCardView.swift
 //  Atelier
 //
-//  Created by Bassel Taleb on 4/1/26.
-//
-
-
 
 import SwiftUI
 
 struct CustomNoteCardView: View {
-    @Binding var area: String
+    @Binding var title: String
     @Binding var note: String
+    var onDelete: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField(
-                "",
-                text: $area,
-                prompt: Text("+ Add custom note")
-                    .foregroundStyle(AuthFormColors.muted)
-            )
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(AuthFormColors.ink)
-            .tint(AuthFormColors.ink)
-            .autocorrectionDisabled()
+            HStack {
+                TextField(
+                    "",
+                    text: $title,
+                    prompt: Text("Note title")
+                        .foregroundStyle(AuthFormColors.muted)
+                )
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AuthFormColors.ink)
+                .tint(AuthFormColors.ink)
+                .autocorrectionDisabled()
+
+                if let onDelete {
+                    Button(action: onDelete) {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(AuthFormColors.muted)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
 
             TextField("", text: $note, axis: .vertical)
                 .lineLimit(1...4)
@@ -41,11 +48,11 @@ struct CustomNoteCardView: View {
     }
 }
 
-#Preview("Empty (placeholder)") {
-    @Previewable @State var area = ""
+#Preview("Empty") {
+    @Previewable @State var title = ""
     @Previewable @State var note = ""
 
-    CustomNoteCardView(area: $area, note: $note)
+    CustomNoteCardView(title: $title, note: $note, onDelete: {})
         .padding()
         .background(AuthFormColors.page)
 }

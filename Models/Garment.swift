@@ -83,6 +83,7 @@ struct Garment: Codable, Identifiable, Hashable, Sendable {
         case fitNotes = "fit_notes"
         case fittingStatus = "fitting_status"
         case sortOrder = "sort_order"
+        case fittingStatus = "fitting_status"
         case createdAt = "created_at"
     }
 }

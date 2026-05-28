@@ -9,18 +9,9 @@ import PhotosUI
 import SwiftUI
 
 struct FittingRoomView: View {
+    @Environment(AuthManager.self) private var authManager
     @State var viewModel: FittingViewModel
-    @State private var localPhotos: [UIImage] = []
     let collectionName: String
-
-    @State private var customNotesByContext: [String: [CustomNoteDraft]] = [:]
-    @State private var lastContextKey: String?
-
-    private var contextKey: String {
-        let lookId = viewModel.activeLookId?.uuidString ?? "no-look"
-        let garmentId = viewModel.activeGarmentId?.uuidString ?? "no-garment"
-        return "\(lookId)|\(garmentId)"
-    }
 
     /// Hi-fi mirrors Design/Fabrics framing: fills the pipeline stage minus shared horizontal gutters.
     private let fittingStudioMinimumWidth: CGFloat = 680
@@ -35,18 +26,10 @@ struct FittingRoomView: View {
 
     var onNext: () -> Void = {}
 
-    private let predefinedAreas = ["Fit issue:", "Proportion:", "Fabric Behavior:"]
+    private let predefinedAreas = FittingConstants.predefinedNoteAreas
 
     @State private var showPhotoPicker = false
     @State private var pickedItem: [PhotosPickerItem] = []
-
-    private struct CustomNoteDraft: Identifiable {
-        let id = UUID()
-        var area: String = ""
-        var note: String = ""
-    }
-
-    @State private var customNotes: [CustomNoteDraft] = [CustomNoteDraft()]
 
     var body: some View {
         ZStack {
@@ -63,11 +46,7 @@ struct FittingRoomView: View {
             }
         }
         .onAppear {
-            lastContextKey = contextKey
-        }
-        .onChange(of: contextKey) { _, newKey in
-            swapContext(from: lastContextKey, to: newKey)
-            lastContextKey = newKey
+            viewModel.currentUserId = authManager.currentUserId
         }
         .photosPicker(
             isPresented: $showPhotoPicker,
@@ -76,14 +55,22 @@ struct FittingRoomView: View {
             matching: .any(of: [.images, .videos])
         )
         .onChange(of: pickedItem) { _, newItems in
+            guard !newItems.isEmpty, let uid = authManager.currentUserId else {
+                pickedItem = []
+                return
+            }
             Task {
+                var images: [UIImage] = []
                 for item in newItems {
                     if let data = try? await item.loadTransferable(type: Data.self),
                        let image = UIImage(data: data) {
-                        localPhotos.append(image)
+                        images.append(image)
                     }
                 }
                 pickedItem = []
+                if !images.isEmpty {
+                    await viewModel.uploadFittingPhotos(images, userId: uid)
+                }
             }
         }
     }
@@ -127,7 +114,6 @@ struct FittingRoomView: View {
 
             PhotoCarouselView(
                 media: viewModel.media,
-                localImages: localPhotos,
                 surfaceBackground: Color.white,
                 cornerRadius: 18,
                 showDotsWhenEmpty: true,
@@ -210,7 +196,6 @@ struct FittingRoomView: View {
 
                     PhotoCarouselView(
                         media: viewModel.media,
-                        localImages: localPhotos,
                         surfaceBackground: Color.white,
                         cornerRadius: 18,
                         showDotsWhenEmpty: true,
@@ -257,6 +242,13 @@ struct FittingRoomView: View {
                     .foregroundStyle(AuthFormColors.muted)
             }
 
+            if let message = viewModel.error {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(Color.red.opacity(0.9))
+                    .multilineTextAlignment(.leading)
+            }
+
             GarmentsTabBar(
                 garments: viewModel.garments,
                 activeGarmentId: viewModel.activeGarmentId,
@@ -291,17 +283,31 @@ struct FittingRoomView: View {
             Divider()
                 .padding(.vertical, 4)
 
-            VStack(spacing: 14) {
-                ForEach($customNotes) { $draft in
-                    CustomNoteCardView(
-                        area: $draft.area,
-                        note: $draft.note
-                    )
+            Button(action: { viewModel.addCustomNote() }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                    Text("Add custom note")
                 }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AuthFormColors.ink)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule()
+                        .fill(AuthFormColors.inputFill)
+                )
             }
-            .onChange(of: customNotes.last?.area ?? "") { _, newValue in
-                if !newValue.isEmpty {
-                    customNotes.append(CustomNoteDraft())
+            .buttonStyle(.plain)
+
+            VStack(spacing: 14) {
+                ForEach(viewModel.customNotes()) { note in
+                    CustomNoteCardView(
+                        title: customTitleBinding(noteId: note.id),
+                        note: customNoteBinding(noteId: note.id),
+                        onDelete: {
+                            Task { await viewModel.removeCustomNote(noteId: note.id) }
+                        }
+                    )
                 }
             }
 
@@ -312,27 +318,12 @@ struct FittingRoomView: View {
     }
 
     private var statusSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Overall Status - \(viewModel.activeGarment?.name ?? "")")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AuthFormColors.ink)
-
-            HStack(spacing: 10) {
-                ForEach(Garment.FittingStatus.allCases, id: \.self) { status in
-                    let isSelected = viewModel.activeGarment?.fittingStatus == status
-                    Button {
-                        Task { await viewModel.setFittingStatus(status) }
-                    } label: {
-                        FitStatusBadgeView(status: status)
-                            .overlay {
-                                Capsule()
-                                    .stroke(AuthFormColors.ink, lineWidth: isSelected ? 2 : 0)
-                                    .scaleEffect(isSelected ? 1.06 : 1)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+        GarmentFittingStatusRow(
+            garmentName: viewModel.activeGarment?.name ?? "",
+            selectedStatus: viewModel.activeGarment?.fittingStatus ?? .pending,
+            isInteractive: true
+        ) { status in
+            Task { await viewModel.setFittingStatus(status) }
         }
     }
 
@@ -352,30 +343,43 @@ struct FittingRoomView: View {
         .fixedSize(horizontal: true, vertical: true)
     }
 
-    private func swapContext(from oldKey: String?, to newKey: String) {
-        if let oldKey = oldKey {
-            customNotesByContext[oldKey] = customNotes
-        }
-        customNotes = customNotesByContext[newKey] ?? [CustomNoteDraft()]
+    private func customTitleBinding(noteId: UUID) -> Binding<String> {
+        Binding(
+            get: {
+                guard let note = viewModel.customNotes().first(where: { $0.id == noteId }) else { return "" }
+                return FittingConstants.displayTitle(forPersistedArea: note.area)
+            },
+            set: { newTitle in
+                viewModel.error = nil
+                let body = viewModel.customNotes().first(where: { $0.id == noteId })?.note ?? ""
+                viewModel.applyCustomNoteDraft(noteId: noteId, title: newTitle, note: body)
+            }
+        )
+    }
+
+    private func customNoteBinding(noteId: UUID) -> Binding<String> {
+        Binding(
+            get: {
+                viewModel.customNotes().first(where: { $0.id == noteId })?.note ?? ""
+            },
+            set: { newText in
+                viewModel.error = nil
+                let title = viewModel.customNotes()
+                    .first(where: { $0.id == noteId })
+                    .map { FittingConstants.displayTitle(forPersistedArea: $0.area) } ?? ""
+                viewModel.applyCustomNoteDraft(noteId: noteId, title: title, note: newText)
+            }
+        )
     }
 
     private func predefinedNoteBinding(area: String) -> Binding<String> {
         Binding(
             get: {
-                viewModel.fitNotes.first(where: {
-                    $0.area == area && $0.garmentId == viewModel.activeGarmentId
-                })?.note ?? ""
+                viewModel.predefinedNoteText(for: area, garmentId: viewModel.activeGarmentId)
             },
             set: { newText in
-                if var existing = viewModel.fitNotes.first(where: {
-                    $0.area == area && $0.garmentId == viewModel.activeGarmentId
-                }) {
-                    existing.note = newText
-                    existing.updatedAt = Date()
-                    Task { await viewModel.updateNote(existing) }
-                } else {
-                    Task { await viewModel.addNote(area: area, note: newText) }
-                }
+                viewModel.error = nil
+                viewModel.applyPredefinedNoteDraft(displayArea: area, note: newText)
             }
         )
     }
@@ -400,4 +404,5 @@ struct FittingRoomView: View {
         viewModel: vm,
         collectionName: "FW26 Collection"
     )
+    .environment(AuthManager(service: SupabaseAuthService()))
 }

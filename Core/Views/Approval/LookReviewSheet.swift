@@ -9,14 +9,14 @@ import SwiftUI
 
 struct LookReviewSheet: View {
     let look: Look
-    @State private var viewModel: FittingViewModel
+    let viewModel: FittingViewModel
     var onClose: () -> Void = {}
 
-    private let predefinedAreas = ["Fit issue:", "Proportion:", "Fabric Behavior:"]
+    private let predefinedAreas = FittingConstants.predefinedNoteAreas
 
-    init(look: Look, onClose: @escaping () -> Void = {}) {
+    init(look: Look, viewModel: FittingViewModel, onClose: @escaping () -> Void = {}) {
         self.look = look
-        self._viewModel = State(initialValue: FittingViewModel(collectionId: look.collectionId))
+        self.viewModel = viewModel
         self.onClose = onClose
     }
 
@@ -34,13 +34,11 @@ struct LookReviewSheet: View {
             closeButton
                 .padding(20)
         }
-        .task {
-            viewModel.activeLookId = look.id
-            await viewModel.load()
+        .task(id: look.id) {
+            await viewModel.selectLook(look)
         }
     }
 
-    
     private var closeButton: some View {
         Button(action: onClose) {
             Image(systemName: "xmark")
@@ -52,11 +50,10 @@ struct LookReviewSheet: View {
         .buttonStyle(.plain)
     }
 
-
     private var photoColumn: some View {
         VStack(spacing: 8) {
             PhotoCarouselView(
-                media: viewModel.media,
+                media: viewModel.fittingSessionMedia,
                 onAddTapped: {
                     // Approval is read-only — no add action
                 }
@@ -68,7 +65,6 @@ struct LookReviewSheet: View {
                     .font(.caption)
                     .foregroundStyle(AuthFormColors.muted)
                 Spacer()
-                // page dots already render inside PhotoCarouselView
             }
             .padding(.horizontal, 8)
         }
@@ -83,7 +79,8 @@ struct LookReviewSheet: View {
                 linkedFabricSection
                 predefinedNotesSection
                 customNotesSection
-                statusAndActions
+                statusSection
+                    .padding(.top, 4)
             }
             .padding(24)
         }
@@ -100,7 +97,7 @@ struct LookReviewSheet: View {
                 .font(.system(size: 28, weight: .bold))
                 .fontWidth(.expanded)
                 .foregroundStyle(AuthFormColors.ink)
-            Text("\(viewModel.activeLook?.name ?? "—") · document each garment below")
+            Text("\(viewModel.activeLook?.name ?? look.name) · document each garment below")
                 .font(.caption)
                 .foregroundStyle(AuthFormColors.muted)
         }
@@ -126,9 +123,7 @@ struct LookReviewSheet: View {
             if let fabric = viewModel.activeGarment?.fabric.first {
                 GarmentsFabricCard(
                     fabric: fabric,
-                    onchangetapped: {
-                        // read-only in approval — no fabric change
-                    }
+                    onchangetapped: {}
                 )
             } else {
                 Text("No fabric linked")
@@ -144,63 +139,49 @@ struct LookReviewSheet: View {
             ForEach(predefinedAreas, id: \.self) { area in
                 FitNoteCardView(
                     area: area,
-                    note: .constant(noteText(for: area))
+                    note: Binding(
+                        get: { noteText(for: area) },
+                        set: { _ in }
+                    ),
+                    isReadOnly: true
                 )
-                .allowsHitTesting(false)
             }
         }
     }
 
-    @ViewBuilder
     private var customNotesSection: some View {
-        if !customNotes.isEmpty {
-            Divider().padding(.vertical, 4)
+        Group {
+            if !viewModel.customNotes().isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    Divider()
+                        .padding(.vertical, 4)
 
-            VStack(spacing: 14) {
-                ForEach(customNotes) { note in
-                    CustomNoteCardView(
-                        area: .constant(note.area),
-                        note: .constant(note.note)
-                    )
-                    .allowsHitTesting(false)
+                    ForEach(viewModel.customNotes()) { note in
+                        FitNoteCardView(
+                            area: customNoteTitle(for: note),
+                            note: .constant(note.note),
+                            isReadOnly: true
+                        )
+                    }
                 }
             }
         }
     }
 
-    
-    private var statusAndActions: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Overall Status — \(viewModel.activeGarment?.name ?? "")")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AuthFormColors.ink)
-
-            ApprovalActionButtons(
-                onMarkApproved: {
-                    Task { await viewModel.setFittingStatus(.approved) }
-                },
-                onMarkNeedsWork: {
-                    Task { await viewModel.setFittingStatus(.needsWork) }
-                },
-                onShare: {
-                    // TODO: PDF export to manufacturer (deferred)
-                }
-            )
-        }
-        .padding(.top, 4)
+    private func customNoteTitle(for note: FitNote) -> String {
+        let title = FittingConstants.displayTitle(forPersistedArea: note.area)
+        return title.isEmpty ? FittingConstants.defaultCustomNoteTitle : title
     }
 
-    
+    private var statusSection: some View {
+        GarmentFittingStatusRow(
+            garmentName: viewModel.activeGarment?.name ?? "",
+            selectedStatus: viewModel.activeGarment?.fittingStatus ?? .pending,
+            isInteractive: false
+        )
+    }
+
     private func noteText(for area: String) -> String {
-        viewModel.fitNotes.first(where: {
-            $0.area == area && $0.garmentId == viewModel.activeGarmentId
-        })?.note ?? ""
-    }
-
-    private var customNotes: [FitNote] {
-        viewModel.fitNotes.filter { note in
-            note.garmentId == viewModel.activeGarmentId
-                && !predefinedAreas.contains(note.area)
-        }
+        viewModel.predefinedNoteText(for: area, garmentId: viewModel.activeGarmentId)
     }
 }

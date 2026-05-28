@@ -45,7 +45,7 @@ struct FinalApprovalView: View {
             }
         }
         .fullScreenCover(item: $selectedLook) { look in
-            LookReviewSheet(look: look) {
+            LookReviewSheet(look: look, viewModel: viewModel) {
                 selectedLook = nil
             }
         }
@@ -68,14 +68,20 @@ struct FinalApprovalView: View {
         .padding(.horizontal, 24)
     }
 
+    private let lookCardSpacing: CGFloat = 16
+    private let lookCardMinWidth: CGFloat = 200
+    private let lookCardMaxWidth: CGFloat = 240
+
     private var looksGrid: some View {
         LazyVGrid(
             columns: [
-                GridItem(.flexible(), spacing: 16),
-                GridItem(.flexible(), spacing: 16),
-                GridItem(.flexible(), spacing: 16),
+                GridItem(
+                    .adaptive(minimum: lookCardMinWidth, maximum: lookCardMaxWidth),
+                    spacing: lookCardSpacing
+                ),
             ],
-            spacing: 16
+            alignment: .leading,
+            spacing: lookCardSpacing
         ) {
             ForEach(viewModel.looks) { look in
                 LookReviewCard(
