@@ -11,6 +11,7 @@ import PhotosUI
 struct MoodboardItem: View {
     let canvasSize: CGSize
     @Binding var item: MoodboardPhotos
+    @Binding var collection: Collection
     let onDelete: () -> Void
 
     private var dragMargin: CGFloat { max(12, min(24, canvasSize.width * 0.04)) }
@@ -54,6 +55,7 @@ struct MoodboardItem: View {
 }
 
 struct MoodboardView: View {
+    @Binding var collection: Collection
     @Binding var currentStep: Int
     @State private var items: [MoodboardPhotos] = []
     @State private var selectedPickerItems: [PhotosPickerItem] = []
@@ -125,7 +127,7 @@ struct MoodboardView: View {
                 moodBoardCard(size: CGSize(width: wMood, height: cardH))
 
                 VStack(alignment: .leading, spacing: 10) {
-                    NarrativeView()
+                    NarrativeView(collection: $collection)
                         .frame(width: wNarr, height: cardH)
 
                     HStack {
@@ -158,7 +160,7 @@ struct MoodboardView: View {
                     .padding(.horizontal, 20)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    NarrativeView()
+                    NarrativeView(collection: $collection)
                         .frame(minHeight: 240, maxHeight: 380)
 
                     HStack {
@@ -242,7 +244,7 @@ struct MoodboardView: View {
             GeometryReader { geo in
                 let sz = geo.size
                 ForEach($items) { $item in
-                    MoodboardItem(canvasSize: sz, item: $item) {
+                    MoodboardItem(canvasSize: sz, item: $item, collection: $collection) {
                         items.removeAll { $0.id == item.id }
                     }
                 }
@@ -253,5 +255,13 @@ struct MoodboardView: View {
 
 #Preview {
     @Previewable @State var currentStep = 0
-    MoodboardView(currentStep: $currentStep)
+    @Previewable @State var collection = Collection(
+        id: UUID(),
+        teamId: nil,
+        userId: UUID(),
+        name: "Preview Collection",
+        season: "FW26",
+        narrative: nil
+    )
+    MoodboardView(collection: $collection, currentStep: $currentStep)
 }

@@ -162,7 +162,7 @@ struct CollectionListView: View {
                                         if let created = await viewModel.createCollection(
                                             name: name,
                                             season: seasonOpt,
-                                            narrative: narrative,
+                                            designerName: designer,
                                             coverColorHex: color,
                                             userId: userId
                                         ) {

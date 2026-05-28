@@ -11,7 +11,7 @@ import SwiftUI
 //Holds `collection.id` for Supabase-backed screens and shared `currentStep` for ``MainHeaderView``.
 
 struct CollectionFlowView: View {
-    let collection: Collection
+    @State private var collection: Collection
 
     @Environment(\.dismiss) private var dismiss
 
@@ -34,7 +34,7 @@ struct CollectionFlowView: View {
 
                 ZStack {
                     pipelineStage(stage: 0) {
-                        MoodboardView(currentStep: $currentStep)
+                        MoodboardView(collection: $collection, currentStep: $currentStep)
                     }
 
                     pipelineStage(stage: 1) {

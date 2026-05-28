@@ -39,11 +39,11 @@ final class CollectionsViewModel {
 
     @discardableResult
     func createCollection(
-        name: String, season: String?, narrative: String?, coverColorHex: String?, userId: UUID
+        name: String, season: String?, designerName: String?, coverColorHex: String?, userId: UUID
     ) async -> Collection? {
         let newCollection = Collection(
             id: UUID(), userId: userId, name: name, season: season, coverColorHex: coverColorHex,
-            narrative: narrative)
+            designerName: designerName)
         do {
             let saved = try await DatabaseService.shared.createCollection(newCollection)
             print("DEBUG: Created collection '\(name)' for user \(userId)")

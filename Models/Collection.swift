@@ -16,6 +16,7 @@ struct Collection: Codable, Identifiable, Hashable, Sendable {
     var season: String?
     var coverColorHex: String?
     var narrative: String?
+    var designerName: String?
     var status: Status = .draft
     let createdAt: Date = Date()
     var updatedAt: Date = Date()
@@ -35,6 +36,7 @@ struct Collection: Codable, Identifiable, Hashable, Sendable {
         case name
         case season
         case narrative
+        case designerName = "designer_name"
         case status
         case createdAt = "created_at"
         case updatedAt = "updated_at"
