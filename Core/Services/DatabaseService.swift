@@ -402,6 +402,13 @@ final class DatabaseService: Sendable {
             .execute()
     }
 
+    func updateMediaCaption(id: UUID, caption: String) async throws {
+        try await supabase.from("media")
+            .update(["caption": caption])
+            .eq("id", value: id)
+            .execute()
+    }
+
     // MARK: - Profiles
 
     func fetchProfile(userId: UUID) async throws -> Profile {

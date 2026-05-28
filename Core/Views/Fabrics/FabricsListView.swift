@@ -142,33 +142,37 @@ private struct FabricLookRowView: View {
 
     @ViewBuilder
     private var thumbnail: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(FabricRailPalette.thumbBackground)
-
-            if let urlString = row.thumbnailURL, let url = URL(string: urlString) {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    case .empty:
-                        ProgressView().scaleEffect(0.6)
-                    case .failure:
-                        Image(systemName: "photo")
-                            .foregroundStyle(FabricRailPalette.ink.opacity(0.3))
-                    @unknown default:
-                        EmptyView()
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            } else {
-                Image(systemName: "photo")
-                    .foregroundStyle(FabricRailPalette.ink.opacity(0.3))
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(isSelected ? Color.white : FabricRailPalette.thumbBackground)
+            .frame(width: 46, height: 60)
+            .overlay {
+                thumbnailImage
             }
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var thumbnailImage: some View {
+        if let urlString = row.thumbnailURL, let url = URL(string: urlString) {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFill()
+                case .empty:
+                    ProgressView().scaleEffect(0.6)
+                case .failure:
+                    Image(systemName: "photo")
+                        .foregroundStyle(FabricRailPalette.ink.opacity(0.3))
+                @unknown default:
+                    EmptyView()
+                }
+            }
+        } else {
+            Image(systemName: "photo")
+                .foregroundStyle(FabricRailPalette.ink.opacity(0.3))
         }
-        .frame(width: 46, height: 60)
     }
 
     /// Summary line aligned with hi-fi (“3 garments · 1 linked fabric”).
