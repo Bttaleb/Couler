@@ -10,6 +10,7 @@ import SwiftUI
 private enum ProfileOverlayStep: Equatable {
     case main
     case changePassword
+    case privacyPolicy
 }
 
 struct ProfileOverlayView: View {
@@ -47,6 +48,15 @@ struct ProfileOverlayView: View {
                     changePasswordBackRow
                         .padding(.bottom, 10)
                     changePasswordBody
+                case .privacyPolicy:
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            privacyPolicyBackRow
+                                .padding(.bottom, 10)
+                            privacyPolicyBody
+                        }
+                    }
+                    .frame(maxHeight: 520)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,7 +168,40 @@ struct ProfileOverlayView: View {
                     showDeleteConfirmation = true
                 }
             }
+
+            VStack(alignment: .leading, spacing: 10) {
+                sectionLabel("LEGAL")
+                navigationRow(
+                    title: "Privacy Policy",
+                    icon: "doc.text.fill",
+                    showsChevron: true
+                ) {
+                    step = .privacyPolicy
+                }
+            }
         }
+    }
+
+    private var privacyPolicyBackRow: some View {
+        Button {
+            step = .main
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.left")
+                    .font(.footnote.weight(.semibold))
+                Text("Profile")
+                    .font(.footnote.weight(.medium))
+            }
+            .foregroundStyle(AuthFormColors.ink)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var privacyPolicyBody: some View {
+        LegalDocumentContent(
+            title: "PRIVACY POLICY",
+            url: LegalLinks.privacyPolicyURL
+        )
     }
 
     private var changePasswordBackRow: some View {
