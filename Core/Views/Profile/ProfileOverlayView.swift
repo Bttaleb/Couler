@@ -2,8 +2,9 @@
 //  ProfileOverlayView.swift
 //  Atelier
 //
-//  Centered profile modal for the collections header (person icon).
+//  Created by Abdallah Hussein on 5/30/26.
 //
+
 
 import SwiftUI
 
