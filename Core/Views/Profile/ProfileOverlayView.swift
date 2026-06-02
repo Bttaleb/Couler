@@ -10,11 +10,11 @@ import SwiftUI
 private enum ProfileOverlayStep: Equatable {
     case main
     case changePassword
-    case privacyPolicy
 }
 
 struct ProfileOverlayView: View {
     @Environment(AuthManager.self) private var authManager
+    @Environment(\.openURL) private var openURL
     @Binding var isPresented: Bool
 
     @State private var step: ProfileOverlayStep = .main
@@ -48,15 +48,6 @@ struct ProfileOverlayView: View {
                     changePasswordBackRow
                         .padding(.bottom, 10)
                     changePasswordBody
-                case .privacyPolicy:
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            privacyPolicyBackRow
-                                .padding(.bottom, 10)
-                            privacyPolicyBody
-                        }
-                    }
-                    .frame(maxHeight: 520)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,34 +165,13 @@ struct ProfileOverlayView: View {
                 navigationRow(
                     title: "Privacy Policy",
                     icon: "doc.text.fill",
-                    showsChevron: true
+                    showsChevron: true,
+                    trailingSystemImage: "arrow.up.right"
                 ) {
-                    step = .privacyPolicy
+                    openURL(LegalLinks.privacyPolicyURL)
                 }
             }
         }
-    }
-
-    private var privacyPolicyBackRow: some View {
-        Button {
-            step = .main
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "chevron.left")
-                    .font(.footnote.weight(.semibold))
-                Text("Profile")
-                    .font(.footnote.weight(.medium))
-            }
-            .foregroundStyle(AuthFormColors.ink)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var privacyPolicyBody: some View {
-        LegalDocumentContent(
-            title: "PRIVACY POLICY",
-            url: LegalLinks.privacyPolicyURL
-        )
     }
 
     private var changePasswordBackRow: some View {
@@ -365,6 +335,7 @@ struct ProfileOverlayView: View {
         title: String,
         icon: String,
         showsChevron: Bool,
+        trailingSystemImage: String = "chevron.right",
         tint: Color = AuthFormColors.ink,
         action: @escaping () -> Void
     ) -> some View {
@@ -377,7 +348,7 @@ struct ProfileOverlayView: View {
                     .foregroundStyle(tint)
                 Spacer(minLength: 8)
                 if showsChevron {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: trailingSystemImage)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(AuthFormColors.muted)
                 }
