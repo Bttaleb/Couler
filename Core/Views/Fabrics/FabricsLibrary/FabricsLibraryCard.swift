@@ -16,7 +16,7 @@ struct FabricsLibraryCard: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             if bankFabrics.isEmpty {
-                Text("No fabrics in your bank yet — open the library and tap + on a swatch.")
+                Text("No fabrics in your bank yet. Open the library and tap + on a swatch.")
                     .font(.caption)
                     .foregroundStyle(AuthFormColors.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -47,7 +47,7 @@ struct FabricsLibraryCard: View {
                     .font(.title3.bold())
                     .foregroundStyle(AuthFormColors.ink)
                     .fontWidth(.expanded)
-                Text("tap here to open your fabric library and drag them to your bank below")
+                Text("Tap here to open your fabric library and add them to your bank below")
                     .font(.caption)
                     .fontWeight(.light)
                     .foregroundStyle(AuthFormColors.muted)

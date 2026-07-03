@@ -17,7 +17,7 @@ struct GarmentTagView: View {
                 .font(.system(size: 24, weight: .bold, design: .default).width(.expanded))
                 .foregroundStyle(DesignRailPalette.ink)
 
-            Text("Begin by linking your garments to each look by selecting on all the garments that match you sketch")
+            Text("Begin by linking your garments to each look by selecting all the garments that match your sketch")
                 .font(.caption)
                 .fontWeight(.light)
                 .foregroundStyle(DesignRailPalette.ink.opacity(0.55))
