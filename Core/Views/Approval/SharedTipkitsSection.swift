@@ -16,7 +16,7 @@ struct SharedTipkitsSection: View {
         Group {
             if !exports.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Shared tipkits")
+                    Text("Shared PDFs")
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(AuthFormColors.ink)
 

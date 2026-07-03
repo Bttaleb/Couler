@@ -28,6 +28,9 @@ struct CollectionFlowView: View {
     let stepperTip = StoryViewTip()
     let returnTip = FabricViewTip()
 
+    let stepperTip = StoryViewTip()
+    let returnTip = FabricViewTip()
+    
     var body: some View {
         ZStack {
             Color.coulerCream
@@ -65,25 +68,25 @@ struct CollectionFlowView: View {
                                     await fittingViewModel.flushPendingPredefinedFitNotes()
                                     withAnimation(.spring()) { currentStep = 4 }
                                 }
-                            }
-                        )
+                            )
+                        }
+                        
+                        pipelineStage(stage: 4) {
+                            FinalApprovalView(
+                                viewModel: fittingViewModel,
+                                collectionName: collection.name,
+                                onBack: { dismiss() }
+                            )
+                        }
                     }
-
-                    pipelineStage(stage: 4) {
-                        FinalApprovalView(
-                            viewModel: fittingViewModel,
-                            collectionName: collection.name,
-                            onBack: { dismiss() }
-                        )
+                    .padding(.top, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    /// Fitting + Approval stay mounted while hidden; reload shared VM whenever either stage is shown.
+                    .task(id: currentStep) {
+                        fittingViewModel.currentUserId = authManager.currentUserId
+                        guard currentStep == 3 || currentStep == 4 else { return }
+                        await fittingViewModel.load()
                     }
-                }
-                .padding(.top, 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                /// Fitting + Approval stay mounted while hidden; reload shared VM whenever either stage is shown.
-                .task(id: currentStep) {
-                    fittingViewModel.currentUserId = authManager.currentUserId
-                    guard currentStep == 3 || currentStep == 4 else { return }
-                    await fittingViewModel.load()
                 }
             }
         }
