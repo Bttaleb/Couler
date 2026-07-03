@@ -28,3 +28,20 @@ struct AtelierApp: App {
         }
     }
 }
+
+//@main
+//struct YourAppNameApp: App {
+//    init() {
+//        try? Tips.configure([
+//            .displayFrequency(.immediate),
+//            // Wipes TipKit memory on every app build/launch for testing
+//            .datastoreLocation(.applicationDefault(directory: nil))
+//        ])
+//    }
+//
+//    var body: some Scene {
+//        WindowGroup {
+//            StoryView()
+//        }
+//    }
+//}

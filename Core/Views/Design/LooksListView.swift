@@ -36,6 +36,11 @@ struct LooksListView: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .padding(.top, 8)
+                
+                TipView(deleteLookTip)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 40)
+                    .tipBackground(.gray)
 
                 TipView(deleteLookTip)
                     .padding(.horizontal, 16)
