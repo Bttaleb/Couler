@@ -16,7 +16,6 @@ struct LooksListView: View {
 
     @State var renamingLookId: UUID?
     @State  var draftName: String = ""
-    
     private let deleteLookTip = DesignViewTip()
 
     var body: some View {
@@ -43,6 +42,11 @@ struct LooksListView: View {
                     .padding(.bottom, 40)
                     .tipBackground(.gray)
 
+                TipView(deleteLookTip)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 40)
+                    .tipBackground(.gray)
+                
                 addLookButton
                     .padding(.horizontal, 12)
                     .padding(.bottom, 16)
@@ -143,12 +147,7 @@ struct LooksListView: View {
         let next = String(format: "Look %02d", viewModel.looks.count + 1)
         if let newId = await viewModel.createLook(name: next) {
             selectedLookId = newId
-            
             await DesignViewTip.userAddedLook.donate()
-            
-            withAnimation(.default) {
-                selectedLookId = newId
-            }
         }
     }
 

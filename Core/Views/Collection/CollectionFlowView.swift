@@ -24,6 +24,9 @@ struct CollectionFlowView: View {
         self.collection = collection
         _fittingViewModel = State(initialValue: FittingViewModel(collectionId: collection.id))
     }
+    
+    let stepperTip = StoryViewTip()
+    let returnTip = FabricViewTip()
 
     let stepperTip = StoryViewTip()
     let returnTip = FabricViewTip()
@@ -34,38 +37,36 @@ struct CollectionFlowView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                VStack (spacing: 4) {
-                    MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep, showLogoButton: currentStep == 2)
-                        .frame(height: 88)
-                        .popoverTip(currentStep == 0 ? stepperTip : nil, arrowEdge: .top)
-                        .tipBackgroundInteraction(.enabled)
+                MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep, showLogoButton: currentStep == 2)
+                    .frame(height: 88)
+                    .popoverTip(currentStep == 0 ? stepperTip : nil, arrowEdge: .top)
+                    .tipBackgroundInteraction(.enabled)
 
-                    ZStack {
-                        pipelineStage(stage: 0) {
-                            MoodboardView(collection: $collection, currentStep: $currentStep)
-                        }
-                        
-                        pipelineStage(stage: 1) {
-                            DesignView(collectionId: collection.id, currentStep: $currentStep)
-                        }
-                        
-                        pipelineStage(stage: 2) {
-                            FabricsLinkingView(
-                                collectionId: collection.id,
-                                collectionSeasonLabel: headerSeasonLabel,
-                                currentStep: $currentStep
-                            )
-                        }
-                        
-                        pipelineStage(stage: 3) {
-                            FittingRoomView(
-                                viewModel: fittingViewModel,
-                                collectionName: collection.name,
-                                onNext: {
-                                    Task { @MainActor in
-                                        await fittingViewModel.flushPendingPredefinedFitNotes()
-                                        withAnimation(.spring()) { currentStep = 4 }
-                                    }
+                ZStack {
+                    pipelineStage(stage: 0) {
+                        MoodboardView(collection: $collection, currentStep: $currentStep)
+                    }
+
+                    pipelineStage(stage: 1) {
+                        DesignView(collectionId: collection.id, currentStep: $currentStep)
+                    }
+
+                    pipelineStage(stage: 2) {
+                        FabricsLinkingView(
+                            collectionId: collection.id,
+                            collectionSeasonLabel: headerSeasonLabel,
+                            currentStep: $currentStep
+                        )
+                    }
+
+                    pipelineStage(stage: 3) {
+                        FittingRoomView(
+                            viewModel: fittingViewModel,
+                            collectionName: collection.name,
+                            onNext: {
+                                Task { @MainActor in
+                                    await fittingViewModel.flushPendingPredefinedFitNotes()
+                                    withAnimation(.spring()) { currentStep = 4 }
                                 }
                             )
                         }
@@ -92,7 +93,6 @@ struct CollectionFlowView: View {
         .onChange(of: currentStep) { _, _ in
             stepperTip.invalidate(reason: .actionPerformed)
         }
-        
         .toolbar(.hidden, for: .tabBar)
         // Custom back: COU/LER in ``MainHeaderView`` calls `dismiss()` — hide system bar to save vertical space.
         .navigationBarBackButtonHidden(true)
@@ -128,3 +128,4 @@ struct CollectionFlowView: View {
     }
     .environment(AuthManager(service: SupabaseAuthService()))
 }
+
