@@ -125,3 +125,4 @@ struct CollectionFlowView: View {
     }
     .environment(AuthManager(service: SupabaseAuthService()))
 }
+
