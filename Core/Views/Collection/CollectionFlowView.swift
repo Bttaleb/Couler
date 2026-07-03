@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 //Single parent for the collection pipeline (Story → Design → Fabrics → Fitting → Approval).
 //Holds `collection.id` for Supabase-backed screens and shared `currentStep` for ``MainHeaderView``.
@@ -24,63 +25,74 @@ struct CollectionFlowView: View {
         _fittingViewModel = State(initialValue: FittingViewModel(collectionId: collection.id))
     }
 
+    let stepperTip = StoryViewTip()
+    let returnTip = FabricViewTip()
+    
     var body: some View {
         ZStack {
             Color.coulerCream
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep)
-                    .frame(height: 88)
+                VStack (spacing: 4) {
+                    MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep, showLogoButton: currentStep == 2)
+                        .frame(height: 88)
+                        .popoverTip(currentStep == 0 ? stepperTip : nil, arrowEdge: .top)
+                        .tipBackgroundInteraction(.enabled)
 
-                ZStack {
-                    pipelineStage(stage: 0) {
-                        MoodboardView(collection: $collection, currentStep: $currentStep)
-                    }
-
-                    pipelineStage(stage: 1) {
-                        DesignView(collectionId: collection.id, currentStep: $currentStep)
-                    }
-
-                    pipelineStage(stage: 2) {
-                        FabricsLinkingView(
-                            collectionId: collection.id,
-                            collectionSeasonLabel: headerSeasonLabel,
-                            currentStep: $currentStep
-                        )
-                    }
-
-                    pipelineStage(stage: 3) {
-                        FittingRoomView(
-                            viewModel: fittingViewModel,
-                            collectionName: collection.name,
-                            onNext: {
-                                Task { @MainActor in
-                                    await fittingViewModel.flushPendingPredefinedFitNotes()
-                                    withAnimation(.spring()) { currentStep = 4 }
+                    ZStack {
+                        pipelineStage(stage: 0) {
+                            MoodboardView(collection: $collection, currentStep: $currentStep)
+                        }
+                        
+                        pipelineStage(stage: 1) {
+                            DesignView(collectionId: collection.id, currentStep: $currentStep)
+                        }
+                        
+                        pipelineStage(stage: 2) {
+                            FabricsLinkingView(
+                                collectionId: collection.id,
+                                collectionSeasonLabel: headerSeasonLabel,
+                                currentStep: $currentStep
+                            )
+                        }
+                        
+                        pipelineStage(stage: 3) {
+                            FittingRoomView(
+                                viewModel: fittingViewModel,
+                                collectionName: collection.name,
+                                onNext: {
+                                    Task { @MainActor in
+                                        await fittingViewModel.flushPendingPredefinedFitNotes()
+                                        withAnimation(.spring()) { currentStep = 4 }
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
+                        
+                        pipelineStage(stage: 4) {
+                            FinalApprovalView(
+                                viewModel: fittingViewModel,
+                                collectionName: collection.name,
+                                onBack: { dismiss() }
+                            )
+                        }
                     }
-
-                    pipelineStage(stage: 4) {
-                        FinalApprovalView(
-                            viewModel: fittingViewModel,
-                            collectionName: collection.name,
-                            onBack: { dismiss() }
-                        )
+                    .padding(.top, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    /// Fitting + Approval stay mounted while hidden; reload shared VM whenever either stage is shown.
+                    .task(id: currentStep) {
+                        fittingViewModel.currentUserId = authManager.currentUserId
+                        guard currentStep == 3 || currentStep == 4 else { return }
+                        await fittingViewModel.load()
                     }
-                }
-                .padding(.top, 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                /// Fitting + Approval stay mounted while hidden; reload shared VM whenever either stage is shown.
-                .task(id: currentStep) {
-                    fittingViewModel.currentUserId = authManager.currentUserId
-                    guard currentStep == 3 || currentStep == 4 else { return }
-                    await fittingViewModel.load()
                 }
             }
         }
+        .onChange(of: currentStep) { _, _ in
+            stepperTip.invalidate(reason: .actionPerformed)
+        }
+        
         .toolbar(.hidden, for: .tabBar)
         // Custom back: COU/LER in ``MainHeaderView`` calls `dismiss()` — hide system bar to save vertical space.
         .navigationBarBackButtonHidden(true)

@@ -771,4 +771,72 @@ final class FittingViewModel {
             self.error = error.localizedDescription
         }
     }
+
+    // MARK: - Tipkit export
+
+    func garmentsForLook(_ look: Look) -> [Garment] {
+        if look.id == activeLookId, !garments.isEmpty { return garments }
+        if !look.garment.isEmpty { return look.garment }
+        return garments
+    }
+
+    func tipkitNotesByGarment(for look: Look) -> [UUID: [FitNote]] {
+        var result: [UUID: [FitNote]] = [:]
+        for garment in garmentsForLook(look) {
+            let rows = notesByGarmentId[garment.id] ?? []
+            if !rows.isEmpty {
+                result[garment.id] = mergeNotesByArea(rows)
+            }
+        }
+        return result
+    }
+
+    func makeTipkitPDFInput(for look: Look, collectionName: String, exportedBy: String?) async -> LookTipkitPDFInput {
+        var sketchImages: [UIImage] = []
+        var fittingImages: [UIImage] = []
+
+        if !isPreview {
+            do {
+                let rawMedia = try await DatabaseService.shared.fetchMedia(forLook: look.id)
+                let sorted = rawMedia.sorted { $0.sortOrder < $1.sortOrder }
+                let resolved = await resolveMediaDisplayURLs(sorted)
+                for item in resolved where item.type == .sketch || item.type == .photo {
+                    guard let image = await downloadTipkitImage(from: item.url) else { continue }
+                    switch item.type {
+                    case .sketch:
+                        sketchImages.append(image)
+                    case .photo:
+                        fittingImages.append(image)
+                    default:
+                        break
+                    }
+                }
+            } catch {
+                if error.shouldPresentToUser {
+                    self.error = error.localizedDescription
+                }
+            }
+        }
+
+        return LookTipkitPDFInput(
+            collectionName: collectionName,
+            look: look,
+            garments: garmentsForLook(look),
+            notesByGarmentId: tipkitNotesByGarment(for: look),
+            sketchImages: sketchImages,
+            fittingImages: fittingImages,
+            exportedBy: exportedBy,
+            exportedAt: Date()
+        )
+    }
+
+    private func downloadTipkitImage(from urlString: String) async -> UIImage? {
+        guard let url = URL(string: urlString),
+              let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
+              let image = UIImage(data: data) else {
+            return nil
+        }
+        return image
+    }
 }

@@ -2,8 +2,9 @@
 //  ProfileOverlayView.swift
 //  Atelier
 //
-//  Centered profile modal for the collections header (person icon).
+//  Created by Abdallah Hussein on 5/30/26.
 //
+
 
 import SwiftUI
 
@@ -14,6 +15,7 @@ private enum ProfileOverlayStep: Equatable {
 
 struct ProfileOverlayView: View {
     @Environment(AuthManager.self) private var authManager
+    @Environment(\.openURL) private var openURL
     @Binding var isPresented: Bool
 
     @State private var step: ProfileOverlayStep = .main
@@ -156,6 +158,18 @@ struct ProfileOverlayView: View {
                     tint: destructiveTint
                 ) {
                     showDeleteConfirmation = true
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                sectionLabel("LEGAL")
+                navigationRow(
+                    title: "Privacy Policy",
+                    icon: "doc.text.fill",
+                    showsChevron: true,
+                    trailingSystemImage: "arrow.up.right"
+                ) {
+                    openURL(LegalLinks.privacyPolicyURL)
                 }
             }
         }
@@ -322,6 +336,7 @@ struct ProfileOverlayView: View {
         title: String,
         icon: String,
         showsChevron: Bool,
+        trailingSystemImage: String = "chevron.right",
         tint: Color = AuthFormColors.ink,
         action: @escaping () -> Void
     ) -> some View {
@@ -334,7 +349,7 @@ struct ProfileOverlayView: View {
                     .foregroundStyle(tint)
                 Spacer(minLength: 8)
                 if showsChevron {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: trailingSystemImage)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(AuthFormColors.muted)
                 }

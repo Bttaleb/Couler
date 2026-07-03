@@ -53,7 +53,7 @@ final class StorageService: Sendable {
             .upload(
                 path: path,
                 file: data,
-                options: FileOptions(contentType: contentType)
+                options: FileOptions(contentType: contentType, upsert: true)
             )
 
         if bucket.isPublic {
@@ -141,9 +141,30 @@ final class StorageService: Sendable {
         case .photo, .video:
             return try await displayURL(forFittingMedia: media)
         case .moodboard:
-            if let u = URL(string: media.url) { return u }
-            throw StorageServiceError.invalidMediaURL
+            return try await displayURL(forMoodboardMedia: media)
         }
+    }
+
+    func displayURL(forMoodboardMedia media: Media) async throws -> URL {
+        let rawCaption = media.caption?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let path: String
+        if rawCaption.hasPrefix("{"),
+           let data = rawCaption.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let storedPath = json["path"] as? String,
+           !storedPath.isEmpty {
+            path = storedPath
+        } else if !rawCaption.isEmpty {
+            path = rawCaption
+        } else {
+            path = ""
+        }
+
+        if !path.isEmpty {
+            return try await getURL(bucket: .moodBoards, path: path)
+        }
+        if let u = URL(string: media.url) { return u }
+        throw StorageServiceError.invalidMediaURL
     }
 
     enum StorageServiceError: Error {

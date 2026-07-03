@@ -14,6 +14,9 @@ struct FinalApprovalView: View {
     var onBack: () -> Void = {}
 
     @State private var selectedLook: Look?
+    @State private var savedTipkits: [SavedTipkitExport] = []
+    @State private var reshareURL: URL?
+    @State private var showReshareSheet = false
 
     var body: some View {
         ZStack {
@@ -36,6 +39,14 @@ struct FinalApprovalView: View {
                         )
 
                         looksGrid
+
+                        SharedTipkitsSection(
+                            collectionId: viewModel.collectionId,
+                            exports: savedTipkits
+                        ) { url in
+                            reshareURL = url
+                            showReshareSheet = true
+                        }
                     }
                     .padding(.horizontal, 24)
                 }
@@ -44,11 +55,27 @@ struct FinalApprovalView: View {
                 bottomBar
             }
         }
+        .onAppear { reloadSavedTipkits() }
         .fullScreenCover(item: $selectedLook) { look in
-            LookReviewSheet(look: look, viewModel: viewModel) {
-                selectedLook = nil
+            LookReviewSheet(
+                look: look,
+                collectionName: collectionName,
+                viewModel: viewModel,
+                onClose: { selectedLook = nil },
+                onTipkitSaved: { reloadSavedTipkits() }
+            )
+        }
+        .sheet(isPresented: $showReshareSheet, onDismiss: { reshareURL = nil }) {
+            if let reshareURL {
+                ActivityShareSheet(items: [reshareURL]) {
+                    showReshareSheet = false
+                }
             }
         }
+    }
+
+    private func reloadSavedTipkits() {
+        savedTipkits = TipkitExportStore.shared.list(collectionId: viewModel.collectionId)
     }
 
     private var header: some View {

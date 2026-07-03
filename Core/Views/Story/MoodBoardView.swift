@@ -13,6 +13,7 @@ struct MoodboardItem: View {
     @Binding var item: MoodboardPhotos
     @Binding var collection: Collection
     let onDelete: () -> Void
+    var onLayoutChanged: () -> Void = {}
 
     private var dragMargin: CGFloat { max(12, min(24, canvasSize.width * 0.04)) }
     private var minX: CGFloat { dragMargin + 32 }
@@ -49,16 +50,23 @@ struct MoodboardItem: View {
                     y: max(minY, min(snappedY, maxY))
                 )
             }
-            .simultaneously(with: RotationGesture().onChanged { item.rotation = $0 })
-            .simultaneously(with: MagnificationGesture().onChanged { item.scale = $0 })
+            .onEnded { _ in onLayoutChanged() }
+            .simultaneously(with: RotationGesture()
+                .onChanged { item.rotation = $0 }
+                .onEnded { _ in onLayoutChanged() })
+            .simultaneously(with: MagnificationGesture()
+                .onChanged { item.scale = $0 }
+                .onEnded { _ in onLayoutChanged() })
     }
 }
 
 struct MoodboardView: View {
+    @Environment(AuthManager.self) private var authManager
     @Binding var collection: Collection
     @Binding var currentStep: Int
-    @State private var items: [MoodboardPhotos] = []
+    @State private var viewModel = StoryViewModel()
     @State private var selectedPickerItems: [PhotosPickerItem] = []
+    @State private var layoutSaveTask: Task<Void, Never>?
 
     /// Original mood-board proportions (reference artboard).
     private let canvasAspect: CGFloat = 830 / 700
@@ -67,38 +75,79 @@ struct MoodboardView: View {
     private let wideStoryLayoutThreshold: CGFloat = 720
 
     var body: some View {
+        @Bindable var viewModel = viewModel
+
         ZStack {
             Color("coulerCream")
                 .ignoresSafeArea(edges: [.horizontal, .bottom])
 
             GeometryReader { geo in
                 if geo.size.width >= wideStoryLayoutThreshold {
-                    wideStoryLayout(in: geo)
+                    wideStoryLayout(in: geo, viewModel: viewModel)
                 } else {
-                    compactStoryLayout(in: geo)
+                    compactStoryLayout(in: geo, viewModel: viewModel)
                 }
             }
         }
+        .task(id: collection.id) {
+            await viewModel.load(collectionId: collection.id)
+        }
         .onChange(of: selectedPickerItems) { _, newItems in
+            guard !newItems.isEmpty else { return }
             Task {
-                for item in newItems {
-                    if let data = try? await item.loadTransferable(type: Data.self),
-                       let uiImage = UIImage(data: data) {
-                        let newPhoto = MoodboardPhotos(
-                            image: Image(uiImage: uiImage),
-                            position: CGPoint(x: 120, y: 140)
-                        )
-                        await MainActor.run { items.append(newPhoto) }
+                guard let userId = authManager.currentUserId else {
+                    await MainActor.run {
+                        viewModel.error = "Sign in to save mood board photos."
                     }
+                    await MainActor.run { selectedPickerItems = [] }
+                    return
                 }
+                for pickerItem in newItems {
+                    guard let data = try? await pickerItem.loadTransferable(type: Data.self),
+                          let uiImage = UIImage(data: data)
+                    else { continue }
+
+                    let nextIndex = await MainActor.run { viewModel.items.count }
+                    let position = CGPoint(
+                        x: 120 + CGFloat(nextIndex) * 28,
+                        y: 140 + CGFloat(nextIndex) * 22
+                    )
+                    await viewModel.upload(
+                        image: uiImage,
+                        collectionId: collection.id,
+                        userId: userId,
+                        position: position
+                    )
+                }
+                await MainActor.run { selectedPickerItems = [] }
             }
-            selectedPickerItems = []
+        }
+        .alert("Mood board", isPresented: Binding(
+            get: { viewModel.error != nil },
+            set: { if !$0 { viewModel.error = nil } }
+        )) {
+            Button("OK", role: .cancel) {
+                viewModel.error = nil
+            }
+        } message: {
+            Text(viewModel.error ?? "")
+        }
+    }
+
+    private func scheduleLayoutSave(for item: MoodboardPhotos) {
+        guard item.storagePath != nil else { return }
+        layoutSaveTask?.cancel()
+        layoutSaveTask = Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled else { return }
+            guard let current = viewModel.items.first(where: { $0.id == item.id }) else { return }
+            await viewModel.persistLayout(for: current, collectionId: collection.id)
         }
     }
 
     // MARK: - Hi-fi iPad layout (no scroll, ~2:1 split, bottom “Next”)
 
-    private func wideStoryLayout(in geo: GeometryProxy) -> some View {
+    private func wideStoryLayout(in geo: GeometryProxy, viewModel: StoryViewModel) -> some View {
         let horizontalInset: CGFloat = 28
         let columnGap: CGFloat = 18
         let topChrome: CGFloat = 12
@@ -124,7 +173,7 @@ struct MoodboardView: View {
                 .padding(.bottom, 14)
 
             HStack(alignment: .top, spacing: columnGap) {
-                moodBoardCard(size: CGSize(width: wMood, height: cardH))
+                moodBoardCard(size: CGSize(width: wMood, height: cardH), viewModel: viewModel)
 
                 VStack(alignment: .leading, spacing: 10) {
                     NarrativeView(collection: $collection)
@@ -148,13 +197,13 @@ struct MoodboardView: View {
 
     // MARK: - Compact (smaller / portrait) — scroll if needed
 
-    private func compactStoryLayout(in geo: GeometryProxy) -> some View {
+    private func compactStoryLayout(in geo: GeometryProxy, viewModel: StoryViewModel) -> some View {
         ScrollView {
             VStack(spacing: 18) {
                 titleRow
                     .padding(.horizontal, 20)
 
-                moodBoardCard(size: nil)
+                moodBoardCard(size: nil, viewModel: viewModel)
                     .aspectRatio(canvasAspect, contentMode: .fit)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 20)
@@ -222,13 +271,13 @@ struct MoodboardView: View {
     }
 
     /// When `size` is `nil`, size comes from aspect-ratio layout (compact path).
-    private func moodBoardCard(size: CGSize?) -> some View {
+    private func moodBoardCard(size: CGSize?, viewModel: StoryViewModel) -> some View {
         Group {
             if let size {
-                moodBoardInterior
+                MoodBoardCanvas(viewModel: viewModel, collection: $collection, onLayoutChanged: scheduleLayoutSave)
                     .frame(width: size.width, height: size.height)
             } else {
-                moodBoardInterior
+                MoodBoardCanvas(viewModel: viewModel, collection: $collection, onLayoutChanged: scheduleLayoutSave)
             }
         }
         .background(
@@ -238,14 +287,24 @@ struct MoodboardView: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
+}
 
-    private var moodBoardInterior: some View {
+private struct MoodBoardCanvas: View {
+    @Bindable var viewModel: StoryViewModel
+    @Binding var collection: Collection
+    var onLayoutChanged: (MoodboardPhotos) -> Void
+
+    var body: some View {
         ZStack {
             GeometryReader { geo in
                 let sz = geo.size
-                ForEach($items) { $item in
+                ForEach($viewModel.items) { $item in
                     MoodboardItem(canvasSize: sz, item: $item, collection: $collection) {
-                        items.removeAll { $0.id == item.id }
+                        Task {
+                            await viewModel.delete(item: item, collectionId: collection.id)
+                        }
+                    } onLayoutChanged: {
+                        onLayoutChanged(item)
                     }
                 }
             }
@@ -264,4 +323,5 @@ struct MoodboardView: View {
         narrative: nil
     )
     MoodboardView(collection: $collection, currentStep: $currentStep)
+        .environment(AuthManager(service: SupabaseAuthService()))
 }
