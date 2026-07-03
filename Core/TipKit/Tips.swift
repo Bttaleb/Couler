@@ -2,10 +2,10 @@
 //  Tips.swift
 //  Couler
 //
-//  Created by Nyla Wilson on 6/9/26.
+//  Created by Nyla Wilson on 7/3/26.
 //
 
-import SwiftUI
+import Foundation
 import TipKit
 
 /// STORYVIEW
@@ -46,7 +46,7 @@ struct DesignViewTip: Tip {
     
 } // deleted look tip ending brace
 
-// WILL BE IMPLEMENTED ONCE THE RENAME FEATURE IS FUNCTIONING
+// WILL BE IMPLEMENTED ONCE RENAME FEATURE IS FUNCTIONING
 struct RenameLook_DesignTip: Tip {
     var title: Text {
         Text("Customize Your Collection")
@@ -69,4 +69,3 @@ struct FabricViewTip: Tip {
             .foregroundStyle(.black)
     } // text ending brace
 } // logo button tip ending brace
-

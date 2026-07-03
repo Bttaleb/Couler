@@ -17,6 +17,7 @@ struct DesignNotesCardView: View {
 
     @State private var draft: String = ""
     @FocusState private var isFocused: Bool
+    @Environment(\.dismiss) private var dismiss
 
     private var look: Look? {
         viewModel.looks.first(where: { $0.id == lookId })
@@ -54,7 +55,10 @@ struct DesignNotesCardView: View {
                     .padding(.vertical, 6)
             }
             .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
-        }
+            .onChange(of: isFocused) { _, focused in
+                if !focused { Task { await saveIfChanged() } }
+            } // on change ending brce
+        } // vstack ending brace
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: DesignNotesPalette.cardRadius)

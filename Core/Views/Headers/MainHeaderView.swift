@@ -32,7 +32,7 @@ struct MainHeaderView: View {
                     coulerLogo
                         .popoverTip(showLogoButton ? returnTip : nil, arrowEdge: . leading)
                         .tipBackgroundInteraction(.enabled)
-                    
+
                     Spacer(minLength: 8)
 
                     Text(seasonDisplay)
