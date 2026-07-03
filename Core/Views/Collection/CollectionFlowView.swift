@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 //Single parent for the collection pipeline (Story → Design → Fabrics → Fitting → Approval).
 //Holds `collection.id` for Supabase-backed screens and shared `currentStep` for ``MainHeaderView``.
@@ -23,6 +24,9 @@ struct CollectionFlowView: View {
         self.collection = collection
         _fittingViewModel = State(initialValue: FittingViewModel(collectionId: collection.id))
     }
+    
+    let stepperTip = StoryViewTip()
+    let returnTip = FabricViewTip()
 
     var body: some View {
         ZStack {
@@ -30,8 +34,10 @@ struct CollectionFlowView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep)
+                MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep, showLogoButton: currentStep == 2)
                     .frame(height: 88)
+                    .popoverTip(currentStep == 0 ? stepperTip : nil, arrowEdge: .top)
+                    .tipBackgroundInteraction(.enabled)
 
                 ZStack {
                     pipelineStage(stage: 0) {
@@ -80,6 +86,9 @@ struct CollectionFlowView: View {
                     await fittingViewModel.load()
                 }
             }
+        }
+        .onChange(of: currentStep) { _, _ in
+            stepperTip.invalidate(reason: .actionPerformed)
         }
         .toolbar(.hidden, for: .tabBar)
         // Custom back: COU/LER in ``MainHeaderView`` calls `dismiss()` — hide system bar to save vertical space.
