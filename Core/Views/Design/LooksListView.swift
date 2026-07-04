@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 struct LooksListView: View {
     @Bindable var viewModel: LooksViewModel
@@ -15,6 +16,8 @@ struct LooksListView: View {
 
     @State var renamingLookId: UUID?
     @State  var draftName: String = ""
+    private let deleteLookTip = DeleteLookTip()
+
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -35,6 +38,11 @@ struct LooksListView: View {
                 .scrollContentBackground(.hidden)
                 .padding(.top, 8)
 
+                TipView(deleteLookTip)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 40)
+                    .tipBackground(.gray)
+                
                 addLookButton
                     .padding(.horizontal, 12)
                     .padding(.bottom, 16)
@@ -106,6 +114,7 @@ struct LooksListView: View {
         .listRowBackground(Color.clear)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
+                deleteLookTip.invalidate(reason: .actionPerformed)
                 Task { await delete(look) }
             } label: {
                 Label("Delete", systemImage: "trash")
@@ -134,6 +143,9 @@ struct LooksListView: View {
         let next = String(format: "Look %02d", viewModel.looks.count + 1)
         if let newId = await viewModel.createLook(name: next) {
             selectedLookId = newId
+            
+            await DeleteLookTip.userAddedLook.donate()
+
         }
     }
 

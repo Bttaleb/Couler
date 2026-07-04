@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 //Single parent for the collection pipeline (Story → Design → Fabrics → Fitting → Approval).
 //Holds `collection.id` for Supabase-backed screens and shared `currentStep` for ``MainHeaderView``.
@@ -19,6 +20,9 @@ struct CollectionFlowView: View {
     @State private var currentStep: Int = 0
     @State private var fittingViewModel: FittingViewModel
 
+    let progressBarTip = ProgressBarTip()
+    let returnHomeTip = ReturnHomeTip()
+    
     init(collection: Collection) {
         self.collection = collection
         _fittingViewModel = State(initialValue: FittingViewModel(collectionId: collection.id))
@@ -30,8 +34,10 @@ struct CollectionFlowView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep)
+                MainHeaderView(seasonDisplay: headerSeasonLabel, currentStep: $currentStep, showLogoButton: false)
                     .frame(height: 88)
+                    .popoverTip(currentStep == 0 ? progressBarTip : nil, arrowEdge: .top)
+                    .tipBackgroundInteraction(.enabled)
 
                 ZStack {
                     pipelineStage(stage: 0) {
@@ -49,6 +55,8 @@ struct CollectionFlowView: View {
                             currentStep: $currentStep
                         )
                     }
+                    .popoverTip(currentStep == 2 ? returnHomeTip : nil, arrowEdge: .top)
+                    .tipBackgroundInteraction(.enabled)
 
                     pipelineStage(stage: 3) {
                         FittingRoomView(
@@ -81,6 +89,9 @@ struct CollectionFlowView: View {
                 }
             }
         }
+        .onChange(of: currentStep) { _, _ in
+            progressBarTip.invalidate(reason: .actionPerformed)
+        }
         .toolbar(.hidden, for: .tabBar)
         // Custom back: COU/LER in ``MainHeaderView`` calls `dismiss()` — hide system bar to save vertical space.
         .navigationBarBackButtonHidden(true)
@@ -93,12 +104,12 @@ struct CollectionFlowView: View {
     }
 
     @ViewBuilder
-    private func pipelineStage(stage: Int, @ViewBuilder content: () -> some View) -> some View {
-        content()
-            .opacity(currentStep == stage ? 1 : 0)
-            .allowsHitTesting(currentStep == stage)
-            .accessibilityHidden(currentStep != stage)
-    }
+        private func pipelineStage(stage: Int, @ViewBuilder content: () -> some View) -> some View {
+            if currentStep == stage {
+                content()
+                    .transition(.opacity) // Keeps transitions feeling native and clean
+            }
+        }
 }
 
 #Preview("Pipeline") {

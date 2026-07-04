@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 struct MainHeaderView: View {
     /// Shown trailing in the pipeline header — pass `Collection.season` or a fallback label.
@@ -13,7 +14,9 @@ struct MainHeaderView: View {
     let steps = ["Story", "Design", "Fabrics", "Fitting", "Approval"]
 
     @Binding var currentStep: Int
+    let showLogoButton: Bool
     @Environment(\.dismiss) private var dismiss
+    private let returnHomeTip = ReturnHomeTip()
 
     var body: some View {
         GeometryReader { geo in
@@ -27,6 +30,8 @@ struct MainHeaderView: View {
 
                 HStack(spacing: 12) {
                     coulerLogo
+                        .popoverTip(showLogoButton ? returnHomeTip : nil, arrowEdge: . leading)
+                        .tipBackgroundInteraction(.enabled)
 
                     Spacer(minLength: 8)
 
@@ -54,6 +59,7 @@ struct MainHeaderView: View {
 
     private var coulerLogo: some View {
         Button {
+            ReturnHomeTip().invalidate(reason: .actionPerformed)
             dismiss()
         } label: {
             CoulerWordmark(markSize: 22, couToLerSpacing: -4)
@@ -127,7 +133,7 @@ private struct CenteredPipelineStepper: View {
 #Preview {
     @Previewable @State var currentStep = 0
     NavigationStack {
-        MainHeaderView(seasonDisplay: "FW26 Collection", currentStep: $currentStep)
+        MainHeaderView(seasonDisplay: "FW26 Collection", currentStep: $currentStep, showLogoButton: false)
             .frame(height: 88)
     }
 }

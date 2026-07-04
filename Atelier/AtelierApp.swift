@@ -7,10 +7,20 @@
 //
 
 import SwiftUI
+import TipKit
 
 @main
 struct AtelierApp: App {
     @State private var authManager = AuthManager(service: SupabaseAuthService())
+    
+    init() {
+        try? Tips.resetDatastore()
+        try? Tips.configure([
+            .displayFrequency(.immediate),
+            .datastoreLocation(.applicationDefault)
+        ])
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()

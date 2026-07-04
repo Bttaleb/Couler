@@ -604,7 +604,7 @@ private struct FabricSwatchColorPickerSheet: View {
                 Button {
                     Task { await clearCustomSwatch() }
                 } label: {
-                    Text("Remove custom color — use photo or default")
+                    Text("Remove custom color — use default")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AuthFormColors.muted)
                 }
